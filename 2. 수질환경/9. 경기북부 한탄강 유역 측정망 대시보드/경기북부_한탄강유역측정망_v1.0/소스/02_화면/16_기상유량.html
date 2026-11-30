@@ -1,0 +1,23 @@
+<!-- [02_화면/16_기상유량.html] 기상·유량 화면의 자리
+     하는 일 : 유역 평균 강수·기온, 고른 우량계, 월 강수 표, 하천 유량 관측소 그래프. 동작은 40_화면/16_기상유량.js
+     주요 이름: v-wx, wxRain, wxChart, wxTbl, flPick, flLog, flChart
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-wx" hidden>
+  <div class="card">
+    <div class="card-h"><h3>강수·기온</h3><span class="sub" id="wxSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="wxChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">우량계 더 보기</span><select id="wxRain"></select></div>
+    <div class="chart" id="wxChart"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>월 강수량(유역 평균, mm)</h3><span class="sub">하루라도 빠진 달은 노란 칸(합이 작게 나올 수 있음)</span>
+      <div class="tools"><button class="iconbtn" data-copy="wxTbl">표 복사</button></div></div>
+    <div class="tablewrap" id="wxTbl"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>하천 유량(홍수통제소 일 유량, m³/s)</h3><span class="sub">● = 분석에서 측정망 유량 계산에 쓰는 관측소</span>
+      <div class="tools"><button class="iconbtn" data-save="flChart">그림 저장</button></div></div>
+    <div class="tbar"><label><input type="checkbox" id="flLog"> 로그 눈금</label></div>
+    <div class="split"><div class="pick" id="flPick"></div><div class="chart" id="flChart"></div></div>
+  </div>
+</section>

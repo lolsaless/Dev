@@ -1,0 +1,15 @@
+<!-- [02_화면/13_히트맵.html] 지점×월 히트맵 화면의 자리
+     하는 일 : 하천·항목·값 종류 고르기, 지점(상류→하류)×월 색칸. 동작은 40_화면/13_히트맵.js
+     주요 이름: v-heat, hmRiver, hmItem, hmMode, hmChart
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-heat" hidden>
+  <div class="card">
+    <div class="card-h"><h3>지점 × 월 히트맵</h3><span class="sub" id="hmSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="hmChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">하천</span><select id="hmRiver"></select>
+      <span class="lbl">항목</span><span class="seg sm" id="hmItem"></span>
+      <span class="lbl">값</span><span class="seg sm" id="hmMode"><button data-v="v">측정값</button><button data-v="rel">지점 평균 대비 %</button></span></div>
+    <p class="hint">칸을 누르면 그 지점을 '채수 추이'에서 엽니다. 빈칸 = 채수 안 함.</p>
+    <div class="chart lg" id="hmChart"></div>
+  </div>
+</section>

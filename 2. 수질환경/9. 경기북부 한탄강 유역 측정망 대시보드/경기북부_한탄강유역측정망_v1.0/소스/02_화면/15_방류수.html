@@ -1,0 +1,26 @@
+<!-- [02_화면/15_방류수.html] 방류수 TMS 화면의 자리
+     하는 일 : 처리장 고르기, 일 농도·부하·유량 그래프, 요일 리듬, 처리장 요약표, 연구원 방류수 색도. 동작은 40_화면/15_방류수.js
+     주요 이름: v-tms, tmPick, tmItem, tmKind, tmRoll, tmChart, tmWeek, tmTbl, tmColor
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-tms" hidden>
+  <div class="card">
+    <div class="card-h"><h3>방류수 TMS(하·폐수처리시설 일 자료)</h3><span class="sub" id="tmSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="tmChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">항목</span><span class="seg sm" id="tmItem"></span>
+      <span class="lbl">값</span><span class="seg sm" id="tmKind"><button data-v="c">농도</button><button data-v="l">부하(kg/일)</button><button data-v="q">유량(m³/일)</button></span>
+      <label><input type="checkbox" id="tmRoll"> 7일 이동평균</label>
+      <label><input type="checkbox" id="tmLog"> 로그 눈금</label></div>
+    <div class="split"><div class="pick" id="tmPick"></div>
+      <div><div class="chart" id="tmChart"></div><div class="chart sm" id="tmWeek"></div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>처리장 요약</h3><span class="sub">기간 안 값. 무방류일 = 네 항목 농도·배출량이 모두 0 인 날(부하·유량 0, 농도 없음). 가동률 = 평균 유량 ÷ 시설용량</span>
+      <div class="tools"><button class="iconbtn" data-copy="tmTbl">표 복사</button></div></div>
+    <div class="tablewrap" id="tmTbl"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>연구원 방류수 색도(처리장 7곳)</h3><span class="sub" id="tmColorSub"></span>
+      <div class="tools"><label style="font-size:13px"><input type="checkbox" id="tmColorAll"> 전체 기간(2019~)</label></div></div>
+    <div class="chart sm" id="tmColor"></div>
+  </div>
+</section>

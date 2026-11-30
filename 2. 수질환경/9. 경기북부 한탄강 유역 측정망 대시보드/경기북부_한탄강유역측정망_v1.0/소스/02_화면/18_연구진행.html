@@ -1,0 +1,10 @@
+<!-- [02_화면/18_연구진행.html] 연구 진행 화면의 자리
+     하는 일 : 분석 단계(h·a·b·m) 목록과 각 단계 요약 MD 보기, 분석 기간·자료 기준. 동작은 40_화면/18_연구진행.js
+     주요 이름: v-res, rsKpi, rsSteps, rsDoc, rsCopy
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-res" hidden>
+  <div class="kpis" id="rsKpi"></div>
+  <div class="card"><div class="card-h"><h3>분석 단계별 요약</h3><span class="sub">연구사업/analysis_hantan_river/results/*_summary.md (빌드할 때 넣음 — 분석을 다시 돌리면 대시보드도 다시 빌드)</span>
+    <div class="tools"><button class="iconbtn" id="rsCopy">MD 복사</button></div></div>
+    <div class="resgrid"><div class="steps" id="rsSteps"></div><div class="md" id="rsDoc"></div></div></div>
+</section>

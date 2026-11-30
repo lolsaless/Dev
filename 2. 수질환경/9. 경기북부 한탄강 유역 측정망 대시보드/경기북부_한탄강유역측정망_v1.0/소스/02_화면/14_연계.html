@@ -1,0 +1,22 @@
+<!-- [02_화면/14_연계.html] 측정망 연계(일) 화면의 자리
+     하는 일 : 자동측정소 하나의 일 농도 + 연구원 채수 점 + 처리수만으로 설명되는 농도, 상류 처리장 부하(쌓은 막대), 강수·하천 유량, 상류 처리장 표. 동작은 40_화면/14_연계.js
+     주요 이름: v-link, lkSt, lkItem, lkLab, lkEff, lkKpi, lkChart, lkTbl
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-link" hidden>
+  <div class="card">
+    <div class="card-h"><h3>측정망 연계 — 하천 농도 · 상류 방류 부하 · 강수·유량</h3><span class="sub" id="lkSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="lkChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">자동측정소</span><span class="seg sm" id="lkSt"></span>
+      <span class="lbl">항목</span><span class="seg sm" id="lkItem"></span>
+      <label><input type="checkbox" id="lkLab"> 연구원 채수 점</label>
+      <label><input type="checkbox" id="lkEff"> 처리수만으로 설명되는 농도(추정)</label></div>
+    <div class="kpis" style="padding:0 16px" id="lkKpi"></div>
+    <div class="chart lg" id="lkChart" style="height:760px"></div>
+    <p class="hint" id="lkNote"></p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>상류 처리장</h3><span class="sub">기간 평균. 몫 = 처리장 부하 ÷ 상류 처리장 부하 합. 줄을 누르면 '방류수 TMS'에서 엽니다</span>
+      <div class="tools"><button class="iconbtn" data-copy="lkTbl">표 복사</button></div></div>
+    <div class="tablewrap" id="lkTbl"></div>
+  </div>
+</section>

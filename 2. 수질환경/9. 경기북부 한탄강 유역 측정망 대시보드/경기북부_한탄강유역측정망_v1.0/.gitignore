@@ -1,0 +1,5 @@
+.env
+빌드결과/
+시험/결과/
+__pycache__/
+.DS_Store

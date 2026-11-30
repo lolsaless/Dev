@@ -1,0 +1,19 @@
+# 자주 하는 수정 | 고칠 부품(소스/…) | 찾을 이름   — 부품지도.md 맨 위 표가 이 파일로 만들어진다
+색·글꼴(다크 모드 포함), 측정소 4색 | 01_디자인/01_색상_글꼴.css | --accent, --st-포천, --s1~--s8
+처음 열 때 기본 화면·지점·측정소 | 20_공통/01_자료_상태.js | DEF
+그래프 월 표기(예: 24년 9월) | 20_공통/01_자료_상태.js | mLabel
+숫자 소수 자리 | 20_공통/01_자료_상태.js | ITEM_DEC
+빠른 기간 버튼 | 30_틀동작/02_기간설정.js | PERIOD_QUICK
+탭 순서·화면 빼기 | 빌드목록.txt | 02_화면/*.html 과 40_화면/*.js 줄 순서
+탭 이름 | 40_화면/(해당 화면).js | registerView({label})
+지도 처음 위치·표시 크기 | 40_화면/10_지도.js | MAP_CENTER, drawMap
+농도 색 단계(지도·히트맵) | 20_공통/03_색상.js | CONC_STOPS
+종단 '크게 오름' 기준(30%) | 40_화면/12_종단.js | PF_UP_PCT
+종단 지점 순서·지류 합류 | 설정/종단순서.csv (다시 빌드) | 순서, 합류하천, 합류위치
+연계 화면 맑은 날 정의·처리장 수 | 40_화면/14_연계.js | DRY_MM, DRY_DAYS, LINK_TOP, EFF_SHARE_MIN
+연계 화면 하천 항목 ↔ 부하 항목 | 40_화면/14_연계.js | LINK_LOAD
+방류수 화면 그릴 처리장 수 | 40_화면/15_방류수.js | TMS_MAX_LINES
+생활환경기준 등급 값 | tools/data_builder.py | GRADES
+연구원 지점 ↔ 자동측정소 거리(3 km)·같은 하천 | tools/data_builder.py | NEAR_KM, AUTO_RIVER
+연구 범위(시군·측정망·처리장·유량 관측소·기간) | 연구사업/analysis_hantan_river/config.py, 00_설정/site_basin.csv | (분석과 같이 바뀜)
+원자료 폴더 위치 | tools/build.py --src 또는 tools/data_builder.py | RESEARCH_NAME

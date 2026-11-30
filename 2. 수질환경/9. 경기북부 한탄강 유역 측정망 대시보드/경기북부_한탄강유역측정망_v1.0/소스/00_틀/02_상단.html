@@ -1,0 +1,24 @@
+<!-- [00_틀/02_상단.html] 상단(제목·탭·기간 막대)과 본문 시작
+     하는 일 : 제목·버전·자료 만든 날, 화면 탭 자리(탭은 30_틀동작/01_화면등록.js 가 만듦), 테마·인쇄 버튼, 기간 막대(내용은 30_틀동작/02_기간설정.js), <main> 시작
+     주요 이름: brandSub, tabs, themeBtn, printBtn, period, pFrom, pTo, pQuick, pNote
+     이럴 때 고침: 제목 문구, 상단 버튼 추가 -->
+<header class="top" id="hdr">
+  <div class="topbar">
+    <div class="brand">
+      <h1>경기북부 한탄강 유역 측정망<span class="ver" id="verTag">v1.0</span></h1>
+      <small id="brandSub">연구원 월 채수 · 수질자동측정망 · 방류수 TMS · 기상·유량</small>
+    </div>
+    <div class="hbtns">
+      <button class="iconbtn" id="themeBtn" title="밝은 화면/어두운 화면">◐ 테마</button>
+      <button class="iconbtn" id="printBtn" title="지금 화면을 인쇄하거나 PDF로 저장">인쇄</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="화면"></nav>
+  <div class="period" id="period">
+    <b>기간</b>
+    <input type="date" id="pFrom" aria-label="시작일"> ~ <input type="date" id="pTo" aria-label="끝일">
+    <span class="seg sm" id="pQuick"></span>
+    <span class="note" id="pNote"></span>
+  </div>
+</header>
+<main id="main">

@@ -1,0 +1,14 @@
+<!-- [02_화면/17_자료현황.html] 자료 현황 화면의 자리
+     하는 일 : 자료별 마지막 날·지점 수, 월별 채움률 히트맵, 품질 표시 건수, 원자료 확인 필요 목록, 빌드 경고. 동작은 40_화면/17_자료현황.js
+     주요 이름: v-qc, qcLast, qcCover, qcSet, qcFlags, qcWarn
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-qc" hidden>
+  <div class="card"><div class="card-h"><h3>자료별 범위</h3><span class="sub">원자료 폴더 그대로 읽은 결과(값은 고치지 않음)</span></div>
+    <div class="tablewrap" id="qcLast"></div></div>
+  <div class="card"><div class="card-h"><h3>월별 채움률</h3><span class="sub">그 달 날짜 중 값이 있는 날 %(연구원 채수는 채수한 지점 수)</span></div>
+    <div class="tbar"><span class="lbl">묶음</span><span class="seg sm" id="qcSet"><button data-v="auto">자동측정망</button><button data-v="tms">방류수 TMS</button><button data-v="flow">유량</button><button data-v="lab">연구원 채수</button></span></div>
+    <div class="chart lg" id="qcCover"></div></div>
+  <div class="card"><div class="card-h"><h3>확인 필요 목록</h3><span class="sub">원자료 표시(연구원 정제 요약과 같은 기준)와 빌드 중 계산한 건수</span>
+    <div class="tools"><button class="iconbtn" data-copy="qcFlags">표 복사</button></div></div>
+    <div class="tablewrap" id="qcFlags"></div><div class="foot" id="qcWarn"></div></div>
+</section>

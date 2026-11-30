@@ -1,0 +1,23 @@
+<!-- [02_화면/10_지도.html] 개요·지도 화면의 자리
+     하는 일 : 요약 카드, 지도(연구원 채수 지점·자동측정소·처리장·유량·우량계), 지점 정보 패널. 동작은 40_화면/10_지도.js
+     주요 이름: v-map, kpis, mpItem, mpMode, mpMonth, mpLayers, mpNow, mpLabels, mpKey, map, mpLegend, mpInfo
+     이럴 때 고침: 지도 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-map" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="card-h"><h3>유역 지도</h3><span class="sub" id="mpSub"></span>
+      <div class="tools"><button class="iconbtn" id="mpKey" title="V월드 배경지도 인증키(이 브라우저에만 저장)">배경지도</button></div></div>
+    <div class="tbar">
+      <span class="lbl">채수 항목</span><span class="seg sm" id="mpItem"></span>
+      <span class="lbl">값</span><span class="seg sm" id="mpMode"><button data-v="mean">기간 평균</button><button data-v="month">한 달</button></span>
+      <select id="mpMonth" aria-label="표시할 달"></select>
+      <label><input type="checkbox" id="mpNow"> 현행 지점만</label>
+      <label><input type="checkbox" id="mpLabels"> 값 표시</label>
+    </div>
+    <div class="tbar" id="mpLayers"></div>
+    <div class="mapgrid">
+      <div style="position:relative"><div id="map"></div><div class="maplegend" id="mpLegend"></div></div>
+      <div class="info" id="mpInfo"></div>
+    </div>
+  </div>
+</section>

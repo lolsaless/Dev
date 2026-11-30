@@ -1,0 +1,18 @@
+<!-- [02_화면/12_종단.html] 상류→하류 종단 화면의 자리
+     하는 일 : 하천 고르기, 종단 그래프(기간 평균·범위, 연도별, 고른 달), 지점별 표. 동작은 40_화면/12_종단.js
+     주요 이름: v-prof, pfRiver, pfItem, pfMode, pfMonths, pfChart, pfTbl
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-prof" hidden>
+  <div class="card">
+    <div class="card-h"><h3>상류 → 하류 종단</h3><span class="sub" id="pfSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="pfChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">하천</span><select id="pfRiver"></select>
+      <span class="lbl">항목</span><span class="seg sm" id="pfItem"></span>
+      <span class="lbl">보기</span><span class="seg sm" id="pfMode"><button data-v="mean">기간 평균·범위</button><button data-v="year">연도별 평균</button><button data-v="month">고른 달</button></span>
+      <label><input type="checkbox" id="pfGrade"> 등급선</label></div>
+    <div class="tbar" id="pfMonths" hidden></div>
+    <p class="hint">가로 간격은 지점 순서일 뿐 거리를 뜻하지 않습니다. 순서는 <b>설정/종단순서.csv</b>(1 = 최상류)를 고치고 다시 빌드하면 바뀝니다. ▲ = 가까운 자동측정소(같은 하천 3 km 안).</p>
+    <div class="chart" id="pfChart"></div>
+    <div class="tablewrap" id="pfTbl"></div>
+  </div>
+</section>

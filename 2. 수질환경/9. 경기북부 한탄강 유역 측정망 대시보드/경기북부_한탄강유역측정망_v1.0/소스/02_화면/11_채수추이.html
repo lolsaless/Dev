@@ -1,0 +1,19 @@
+<!-- [02_화면/11_채수추이.html] 연구원 월 채수 추이 화면의 자리
+     하는 일 : 지점 고르기 목록, 월별 추이 그래프, 값 표. 동작은 40_화면/11_채수추이.js
+     주요 이름: v-lab, lbItem, lbGrade, lbPick, lbChart, lbStat, lbTbl, lbCopy
+     이럴 때 고침: 이 화면에 버튼·칸을 더하거나 문구를 바꿀 때 -->
+<section class="view" id="v-lab" hidden>
+  <div class="card">
+    <div class="card-h"><h3>연구원 월 채수 추이</h3><span class="sub" id="lbSub"></span>
+      <div class="tools"><button class="iconbtn" data-save="lbChart">그림 저장</button></div></div>
+    <div class="tbar"><span class="lbl">항목</span><span class="seg sm" id="lbItem"></span>
+      <label><input type="checkbox" id="lbGrade"> 생활환경기준 등급선</label>
+      <label><input type="checkbox" id="lbLog"> 로그 눈금</label></div>
+    <div class="split"><div class="pick" id="lbPick"></div><div><div class="chart" id="lbChart"></div><div class="tablewrap" style="max-height:300px" id="lbStat"></div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>월별 값</h3><span class="sub">노란 칸 = 원자료 표시 있음(확인 필요). 칸에 마우스를 올리면 채취일·표시</span>
+      <div class="tools"><button class="iconbtn" id="lbCopy">표 복사</button></div></div>
+    <div class="tablewrap" id="lbTbl"></div>
+  </div>
+</section>
