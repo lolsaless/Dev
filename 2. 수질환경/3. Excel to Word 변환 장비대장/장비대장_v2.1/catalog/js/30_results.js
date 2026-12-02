@@ -4,7 +4,6 @@
   const cat = EQ.cat, { S } = cat, { esc } = EQ.util, F = EQ.fmt;
   const $ = id => document.getElementById(id);
   const ICON_NOIMG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>';
-  const HEART = '<svg width="24" height="24" viewBox="0 0 32 32"><path d="M16 28c7-4.7 14-10 14-17a6.8 6.8 0 0 0-14-3 6.8 6.8 0 0 0-14 3c0 7 7 12.3 14 17z"/></svg>';
 
   /** 검색어와 맞는 글자 강조 (공백 무시) */
   function hl(text, toks) {
@@ -43,7 +42,6 @@
     if (S.sheets.size) add('구분: ' + [...S.sheets].join(', '), 'sheets');
     if (S.photo) add('사진 있음', 'photo');
     if (S.comps) add('구성내역 있음', 'comps');
-    if (S.fav) add('관심 장비', 'fav');
     $('activeF').innerHTML = pills.join('');
     const n = cat.activeCount(); $('fN').hidden = !n; $('fN').textContent = n;
   }
@@ -54,8 +52,7 @@
     const ids = S.ids, nms = S.names;
     return `<article class="card" data-k="${k}" tabindex="0" aria-label="${esc(r.id + ' ' + r.name)}">
       <div class="ph">${img ? `<img loading="lazy" decoding="async" src="${img}" alt="">` : `<div class="noimg"><div>${ICON_NOIMG}사진 없음</div></div>`}
-        ${badge ? `<span class="fbadge">${esc(badge)}</span>` : ''}
-        <button class="heart" data-fav="${k}" aria-pressed="${r._fav}" aria-label="관심 장비">${HEART}</button></div>
+        ${badge ? `<span class="fbadge">${esc(badge)}</span>` : ''}</div>
       <div class="meta"><div class="m1"><span class="mid">${hl(r.id, ids)}</span><span class="myear">${r.year ? r.year + '년 도입' : ''}</span></div>
         <div class="mname">${hl(r.name, nms)}</div>
         <div class="mspec">${esc([r.spec, r.maker].filter(Boolean).join(' · ').replace(/\s*\n\s*/g, ' ')) || '&nbsp;'}</div>
@@ -75,9 +72,8 @@
     if (!S.list.length) { box.innerHTML = `<div class="empty"><b>조건에 맞는 장비가 없습니다</b>검색어를 줄이거나 금액·상세 조건을 해제해 보세요.<br><br><button class="btn" id="emptyReset">조건 모두 지우기</button></div>`; return; }
     box.innerHTML = S.view === 'table' ? tableHtml() : `<div class="grid">${S.list.map(cardHtml).join('')}</div>`;
   }
-  function render() { renderChips(); renderHead(); renderList(); $('favN').textContent = cat.favCount(); }
+  function render() { renderChips(); renderHead(); renderList(); }
 
   cat.on('change', render);
-  cat.on('fav', () => { $('favN').textContent = cat.favCount(); if (S.fav) cat.apply(); else document.querySelectorAll('[data-fav]').forEach(b => { b.setAttribute('aria-pressed', S.list[+b.dataset.fav]._fav); }); });
   cat.results = { render };
 })(window.EQ = window.EQ || {});

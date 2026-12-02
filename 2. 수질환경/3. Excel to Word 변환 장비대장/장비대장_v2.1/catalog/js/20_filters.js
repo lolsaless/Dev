@@ -25,7 +25,6 @@
     if (S.yMax != null && !(r.year <= S.yMax)) return false;
     if (S.photo && !r.ph) return false;
     if (S.comps && !(r.comps && r.comps.length)) return false;
-    if (S.fav && !r._fav) return false;
     if (!(opt && opt.skipPrice)) {
       const [lo, hi] = priceRange();
       if ((lo != null || hi != null) && !inPrice(priceOf(r), lo, hi)) return false;
@@ -59,7 +58,7 @@
   function reset(all) {
     Object.assign(S, { bucket: null, pmin: null, pmax: null, basis: 'unit', yMin: null, yMax: null, photo: false, comps: false });
     S.countries.clear(); S.sheets.clear();
-    if (all) { S.ids = []; S.names = []; S.any = []; S.fav = false; }
+    if (all) { S.ids = []; S.names = []; S.any = []; }
   }
   Object.assign(cat, { apply, match, bucketCounts, activeCount, reset, priceOf, priceRange, BUCKETS });
 })(window.EQ = window.EQ || {});

@@ -1,4 +1,4 @@
-/* [부품 C1] 카탈로그 저장소 — 내장 데이터(EQ_DATA) + 편집층(장비구성·수리이력·직인) + 필터 상태 + 관심 장비
+/* [부품 C1] 카탈로그 저장소 — 내장 데이터(EQ_DATA) + 편집층(장비구성·수리이력·직인) + 필터 상태
  *  편집 내용은 이 브라우저(localStorage)에 자동 임시 저장되고, '통합 엑셀 내보내기'·'관리대장 파일 저장'으로 확정한다.
  *  다른 카탈로그 부품은 EQ.cat 의 S(상태)·R(레코드)·compsOf/histOf/people·set*·on/emit 만 사용한다. */
 (function (EQ) {
@@ -16,7 +16,7 @@
   const E = Object.assign({ comps: {}, hist: {}, people: null }, store.get(EDIT_KEY, {}));
   const saveEdits = () => { E.ts = Date.now(); store.set(EDIT_KEY, E); };
 
-  const R = D.records.map((r, i) => Object.assign(r, { _i: i, _id: normKey(r.id), key: r.key || normKey(r.id), _fav: false }));
+  const R = D.records.map((r, i) => Object.assign(r, { _i: i, _id: normKey(r.id), key: r.key || normKey(r.id) }));
   const compsOf = key => (E.comps[key] || D.compsAll[key] || []);
   const histOf = key => (E.hist[key] || D.histAll[key] || []);
   function refreshRecord(r) {
@@ -28,10 +28,6 @@
   }
   R.forEach(refreshRecord);
 
-  const FAV_KEY = 'eq-catalog-fav:' + (D.source && D.source.name || 'default');
-  const favSet = new Set(store.get(FAV_KEY, []));
-  R.forEach(r => { r._fav = favSet.has(r.uid); });
-
   // ---- 구분(시트) 탭 ----
   const order = n => { const i = CFG.sheets.order.indexOf(n); return i < 0 ? 50 : i; };
   const cats = [...new Set(R.map(r => r.sheet))].sort((a, b) => order(a) - order(b));
@@ -41,7 +37,7 @@
     cat: cats[0] || '',                      // 지금 보는 구분(시트)
     ids: [], names: [], any: [], bucket: null, pmin: null, pmax: null, basis: 'unit',
     yMin: null, yMax: null, countries: new Set(), sheets: new Set(),
-    photo: false, comps: false, fav: false,
+    photo: false, comps: false,
     sort: store.get('eq-catalog-sort', 'id'), view: store.get('eq-catalog-view', 'grid'),
     list: [], yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [null, null],
   };
@@ -72,8 +68,6 @@
     /** 편집을 반영한 전체 맵 (내보내기용) */
     mergedComps() { const m = { ...D.compsAll }; Object.entries(E.comps).forEach(([k, v]) => { m[k] = v; }); return m; },
     mergedHist() { const m = { ...D.histAll }; Object.entries(E.hist).forEach(([k, v]) => { m[k] = v; }); return m; },
-    toggleFav(r) { r._fav = !r._fav; r._fav ? favSet.add(r.uid) : favSet.delete(r.uid); store.set(FAV_KEY, [...favSet]); cat.emit('fav'); },
-    favCount: () => favSet.size,
     toast(msg) {
       const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
       clearTimeout(cat._tt); cat._tt = setTimeout(() => t.classList.remove('show'), 2800);

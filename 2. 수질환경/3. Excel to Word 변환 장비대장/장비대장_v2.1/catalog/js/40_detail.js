@@ -19,8 +19,7 @@
     const img = cat.image(r.ph), active = !/불용|폐기|이관/.test(r.status + r.sheet);
     return `<div class="dhead"><button class="iconbtn" data-close aria-label="닫기">✕</button>
         <h3>${esc(r.id)}</h3>
-        <div class="pager"><button class="iconbtn" id="dPrev" aria-label="이전 장비">‹</button><button class="iconbtn" id="dNext" aria-label="다음 장비">›</button>
-        <button class="iconbtn heart" style="position:static;border:1px solid var(--hairline);width:40px;height:40px" id="dFav" aria-pressed="${r._fav}" aria-label="관심 장비"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M16 28c7-4.7 14-10 14-17a6.8 6.8 0 0 0-14-3 6.8 6.8 0 0 0-14 3c0 7 7 12.3 14 17z"/></svg></button></div></div>
+        <div class="pager"><button class="iconbtn" id="dPrev" aria-label="이전 장비">‹</button><button class="iconbtn" id="dNext" aria-label="다음 장비">›</button></div></div>
       <div class="dbody">
         <h1 class="dt-title" id="dtTitle">${esc(r.name)}</h1>
         <div class="dt-sub"><b>${esc(r.id)}</b>${r.item ? `<span class="dot">물품번호 ${esc(r.item)}</span>` : ''}<span class="dot">${esc(r.sheet)}</span>${r.status ? `<span class="dot statusdot ${active ? '' : 'off'}">${esc(r.status)}</span>` : ''}</div>
@@ -62,7 +61,6 @@
     document.body.style.overflow = 'hidden';
     $('dPrev').onclick = () => open((cur - 1 + S.list.length) % S.list.length);
     $('dNext').onclick = () => open((cur + 1) % S.list.length);
-    $('dFav').onclick = () => { cat.toggleFav(r); $('dFav').setAttribute('aria-pressed', r._fav); };
     if ($('dWord')) $('dWord').onclick = () => cat.actions.wordFor([r], `${EQ.util.safeName(r.id)}_${EQ.util.safeName(r.name).slice(0, 30)}.docx`);
     $('dSheet').onclick = () => { close(); cat.sheets.show(r.sheet, r.row); };
     $('dPrint').onclick = () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); };
