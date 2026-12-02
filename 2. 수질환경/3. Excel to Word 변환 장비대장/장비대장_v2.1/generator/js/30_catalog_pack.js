@@ -5,7 +5,7 @@
   'use strict';
   const U = EQ.util;
   const PUBLIC_FIELDS = ['uid', 'sheet', 'row', 'seq', 'id', 'serial', 'item', 'name', 'nameExt', 'spec', 'maker', 'country', 'date', 'year', 'qty', 'price',
-    'status', 'usage', 'remark', 'place', 'vendor', 'addr', 'tel', 'telNote', 'cond', 'note', 'outDate', 'inDate', 'comps', 'hist', 'key'];
+    'status', 'usage', 'remark', 'place', 'vendor', 'addr', 'tel', 'telNote', 'cond', 'note', 'disposeDate', 'outDate', 'inDate', 'comps', 'hist', 'key'];
 
   /**
    * @param o.records   레코드 배열 (선택된 장비)

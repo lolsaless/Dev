@@ -1,18 +1,23 @@
 {
   "_설명": "생성기(HTML)·카탈로그·Python 판이 함께 쓰는 설정. 엑셀 열 이름이 바뀌면 columns 의 별칭 목록만 고치면 된다.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "sheets": {
-    "_설명": "관리번호·물품명 열이 있는 시트를 장비 시트로 본다(exclude 이름 제외). order 순서로 Word·카탈로그에 배치. transfer 시트에 있는 장비는 다른 시트에서 빠진다(중복 제거).",
-    "exclude": "폐기|구성|매핑|component|이력|직인",
+    "_설명": "관리번호·물품명 열이 있는 시트를 장비 시트로 본다(exclude 이름 제외). order 순서로 Word·카탈로그에 배치. transfer 시트에 있는 장비는 다른 시트에서 빠진다(중복 제거). catalogOnly 시트의 장비는 카탈로그에만 나오고 Word 에는 만들지 않는다.",
+    "exclude": "구성|매핑|component|이력|직인",
     "order": [
       "장비대장",
       "기타장비",
-      "이관장비"
+      "이관장비",
+      "폐기장비"
     ],
     "defaultOn": [
       "장비대장",
       "기타장비",
-      "이관장비"
+      "이관장비",
+      "폐기장비"
+    ],
+    "catalogOnly": [
+      "폐기장비"
     ],
     "transfer": "이관장비",
     "componentPattern": "구성|component",
@@ -150,6 +155,11 @@
     "telNote": {
       "aliases": [
         "연락처비고"
+      ]
+    },
+    "disposeDate": {
+      "aliases": [
+        "폐기일"
       ]
     },
     "outDate": {

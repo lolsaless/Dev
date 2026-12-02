@@ -30,7 +30,7 @@
             ${fact('spec', '규격', r.spec)}${fact('maker', '제조사', r.maker)}${fact('globe', '제조국', r.country)}
             ${fact('cal', '도입일(취득일)', F.date(r.date))}${fact('tag', '구입일련번호', r.serial)}${fact('memo', '물품명(외부 보고용)', r.nameExt && r.nameExt !== r.name ? r.nameExt : '')}
             ${fact('use', '용도', r.usage)}${fact('pin', '장소', r.place)}${fact('memo', '비고', r.remark)}
-            ${fact('cal', '이관일', F.date(r.outDate))}${fact('cal', '수관일', F.date(r.inDate))}
+            ${fact('cal', '폐기일', F.date(r.disposeDate))}${fact('cal', '이관일', F.date(r.outDate))}${fact('cal', '수관일', F.date(r.inDate))}
           </div></section>
           <section class="sec"><h4>도입처</h4><div class="facts">
             ${fact('co', '회사명', r.vendor) || '<div class="fact"><div class="v" style="color:var(--muted)">도입처 정보가 없습니다</div></div>'}${fact('pin', '주소', r.addr)}${fact('tel', '연락처', r.tel)}${fact('memo', '연락처 비고', r.telNote)}
@@ -45,7 +45,7 @@
           <div class="rgrid"><div><b>도입일</b><span>${esc(F.date(r.date)) || '-'}</span></div><div><b>수량</b><span>${r.qty || 1}</span></div>
             <div><b>사용 상태</b><span>${esc(r.status) || '-'}</span></div><div><b>입고시</b><span>${esc(r.cond) || '-'}</span></div></div>
           <div class="ractions">
-            <button class="btn primary block" id="dWord">Word 장비관리대장 내려받기</button>
+            ${(EQ.CONFIG.sheets.catalogOnly || []).includes(r.sheet) ? '' : '<button class="btn primary block" id="dWord">Word 장비관리대장 내려받기</button>'}
             <button class="btn block" id="dSheet">엑셀 원본에서 이 행 보기</button>
             <button class="btn ghost block" id="dPrint">이 장비 정보 인쇄</button>
           </div>
@@ -63,7 +63,7 @@
     $('dPrev').onclick = () => open((cur - 1 + S.list.length) % S.list.length);
     $('dNext').onclick = () => open((cur + 1) % S.list.length);
     $('dFav').onclick = () => { cat.toggleFav(r); $('dFav').setAttribute('aria-pressed', r._fav); };
-    $('dWord').onclick = () => cat.actions.wordFor([r], `${EQ.util.safeName(r.id)}_${EQ.util.safeName(r.name).slice(0, 30)}.docx`);
+    if ($('dWord')) $('dWord').onclick = () => cat.actions.wordFor([r], `${EQ.util.safeName(r.id)}_${EQ.util.safeName(r.name).slice(0, 30)}.docx`);
     $('dSheet').onclick = () => { close(); cat.sheets.show(r.sheet, r.row); };
     $('dPrint').onclick = () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); };
     const g = $('dGal').querySelector('img'); if (g) $('dGal').onclick = () => { const lb = $('lightbox'); lb.querySelector('img').src = g.src; lb.classList.add('show'); };

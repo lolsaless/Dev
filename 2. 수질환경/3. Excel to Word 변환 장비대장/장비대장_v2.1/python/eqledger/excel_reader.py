@@ -99,7 +99,7 @@ class Book:
                 vendor=sval(get(r, 'vendor')).strip(), addr=sval(get(r, 'addr')).strip(),
                 tel=sval(get(r, 'tel')).strip(), telNote=sval(get(r, 'telNote')).strip(),
                 cond=sval(get(r, 'cond')).strip(), note=sval(get(r, 'note')).rstrip(),
-                outDate=iso(get(r, 'outDate')), inDate=iso(get(r, 'inDate')), comps=[]))
+                disposeDate=iso(get(r, 'disposeDate')), outDate=iso(get(r, 'outDate')), inDate=iso(get(r, 'inDate')), comps=[]))
         return out
 
     def _components(self, name):

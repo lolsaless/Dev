@@ -10,7 +10,7 @@ from .images import thumb_data_url
 
 PUBLIC_FIELDS = ['uid', 'sheet', 'row', 'seq', 'id', 'serial', 'item', 'name', 'nameExt', 'spec', 'maker', 'country', 'date', 'year',
                  'qty', 'price', 'status', 'usage', 'remark', 'place', 'vendor', 'addr', 'tel', 'telNote', 'cond', 'note',
-                 'outDate', 'inDate', 'comps', 'hist', 'key']
+                 'disposeDate', 'outDate', 'inDate', 'comps', 'hist', 'key']
 
 
 def build_catalog_html(records, photos, source_path, snapshot, thumb_edge=None, log=print, extra=None):

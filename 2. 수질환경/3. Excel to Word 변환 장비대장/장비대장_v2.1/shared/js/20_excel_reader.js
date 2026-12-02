@@ -63,7 +63,7 @@
         vendor: str(get(r, 'vendor')).trim(), addr: str(get(r, 'addr')).trim(), tel: str(get(r, 'tel')).trim(),
         telNote: str(get(r, 'telNote')).trim(), cond: str(get(r, 'cond')).trim(),
         note: str(get(r, 'note')).replace(/\s+$/, ''),
-        outDate: F.iso(get(r, 'outDate')), inDate: F.iso(get(r, 'inDate')),
+        disposeDate: F.iso(get(r, 'disposeDate')), outDate: F.iso(get(r, 'outDate')), inDate: F.iso(get(r, 'inDate')),
         comps: [],
       });
     }

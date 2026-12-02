@@ -4,6 +4,8 @@
   'use strict';
   const U = EQ.util, CFG = EQ.CONFIG, { esc } = U;
   const $ = id => document.getElementById(id);
+  /** 카탈로그에만 넣고 Word 는 만들지 않는 시트(폐기장비 등) — config.sheets.catalogOnly */
+  const isCatOnly = r => (CFG.sheets.catalogOnly || []).includes(r.sheet);
   const S = { book: null, srcFile: null, srcBytes: null, sheets: [], records: [], imgIndex: [], photoCache: new Map(), results: new Map(), lastPhotos: [] };
 
   const log = (m, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = m; $('log').appendChild(d); $('log').scrollTop = 1e9; };
@@ -28,7 +30,7 @@
   function renderSheetChips() {
     $('sheetChips').innerHTML = S.book.ledgerSheets.map(n => {
       let c = 0; try { c = S.book.count(n); } catch (_) {}
-      return `<button class="chip" data-sheet="${esc(n)}" aria-pressed="${S.sheets.includes(n)}">${esc(n)} <small>${c}대</small></button>`;
+      return `<button class="chip" data-sheet="${esc(n)}" aria-pressed="${S.sheets.includes(n)}">${esc(n)} <small>${c}대${(CFG.sheets.catalogOnly || []).includes(n) ? ' · 카탈로그만' : ''}</small></button>`;
     }).join('') || '<span class="hint">관리번호·물품명 열이 있는 시트를 찾지 못했습니다.</span>';
   }
   function rebuild() {
@@ -90,7 +92,7 @@
       if (q && !U.normKey(r.id + r.name).includes(q)) return '';
       if (onlyNo && r.img) return '';
       const ph = r.img ? `<span class="b ok" title="${esc(r.img.entry.name)}">${esc(r.img.entry.name.length > 22 ? r.img.entry.name.slice(0, 20) + '…' : r.img.entry.name)}</span>` : (S.imgIndex.length ? '<span class="b warn">없음</span>' : '<span class="b">-</span>');
-      return `<tr><td><input type="checkbox" data-i="${i}" ${r.sel === false ? '' : 'checked'}></td><td>${esc(r.sheet)}</td><td>${esc(r.seq)}</td>
+      return `<tr><td><input type="checkbox" data-i="${i}" ${r.sel === false ? '' : 'checked'}></td><td>${esc(r.sheet)}${isCatOnly(r) ? ' <span class="b" title="카탈로그에만 들어가고 Word 는 만들지 않습니다">카탈로그만</span>' : ''}</td><td>${esc(r.seq)}</td>
         <td>${esc(r.id)}${dup[r.key] > 1 ? ' <span class="b">중복번호</span>' : ''}</td><td class="w">${esc(r.name)}</td><td>${ph}</td>
         <td>${r.comps.length || '-'}</td><td>${r.hist.length || '-'}</td><td>${notePreview(r)}</td><td class="w hint">${esc(S.results.get(r.uid) || '')}</td></tr>`;
     }).join('');
@@ -134,36 +136,39 @@
   async function run(catalogOnly) {
     const sel = S.records.filter(r => r.sel !== false); if (!sel.length) return;
     lock(true); $('log').textContent = ''; bar(0);
+    if (!catalogOnly && !sel.some(r => !isCatOnly(r))) { log('선택한 장비가 모두 카탈로그 전용(폐기장비)이라 Word 는 만들지 않고 관리대장(HTML)만 만듭니다.', 'w'); catalogOnly = true; }
     const t0 = performance.now(), withCat = catalogOnly || $('optCatalog').checked, mode = $('optMode').value;
     try {
-      log(`선택 ${sel.length}대 — ${catalogOnly ? '관리대장(HTML)만' : (mode === 'zip' ? '장비별 Word→ZIP' : '하나의 Word 파일') + (withCat ? ' + 관리대장(HTML)' : '')}`);
+      const nCatOnly = sel.filter(isCatOnly).length;
+      log(`선택 ${sel.length}대${nCatOnly ? ` (카탈로그 전용 ${nCatOnly}대는 Word 제외)` : ''} — ${catalogOnly ? '관리대장(HTML)만' : (mode === 'zip' ? '장비별 Word→ZIP' : '하나의 Word 파일') + (withCat ? ' + 관리대장(HTML)' : '')}`);
       const { photos, stat } = await gather(sel, 40);
       const cat = withCat ? await catalogHtml(sel, photos, 40, 20) : null;
       if (!catalogOnly) {
+        const wIdx = sel.map((r, i) => i).filter(i => !isCatOnly(sel[i])), wsel = wIdx.map(i => sel[i]), wph = wIdx.map(i => photos[i]);
         const shrunk = [], stamps = await EQ.DocBuilder.prepareStamps(S.extra.people);
-        const dup = {}; sel.forEach(r => { dup[r.key] = (dup[r.key] || 0) + 1; });
+        const dup = {}; wsel.forEach(r => { dup[r.key] = (dup[r.key] || 0) + 1; });
         if (mode === 'single') {
           const b = await EQ.DocBuilder.create(TEMPLATE_B64, { dateStyle: $('optDate').value, stamps });
-          for (let k = 0; k < sel.length; k++) {
-            const w = b.append(sel[k], photos[k]); if (w.length) shrunk.push([sel[k], w]);
-            $('runState').textContent = `문서 작성 ${k + 1}/${sel.length}`; bar(60 + (k + 1) / sel.length * 35); if (k % 5 === 0) await U.sleep(0);
+          for (let k = 0; k < wsel.length; k++) {
+            const w = b.append(wsel[k], wph[k]); if (w.length) shrunk.push([wsel[k], w]);
+            $('runState').textContent = `문서 작성 ${k + 1}/${wsel.length}`; bar(60 + (k + 1) / wsel.length * 35); if (k % 5 === 0) await U.sleep(0);
           }
           const blob = await b.finish(), name = `시험장비관리대장_${U.stamp()}.docx`;
-          U.download(blob, name); log(`완료: ${name} (${U.fmtBytes(blob.size)}, ${sel.length}대 × 2쪽 = ${sel.length * 2}쪽)`, 'o');
+          U.download(blob, name); log(`완료: ${name} (${U.fmtBytes(blob.size)}, ${wsel.length}대 × 2쪽 = ${wsel.length * 2}쪽)`, 'o');
           if (cat) { await U.sleep(800); const cn = `${CFG.title.replace(/\s+/g, '_')}_${U.stamp()}.html`; U.download(new Blob([cat], { type: 'text/html;charset=utf-8' }), cn); log(`완료: ${cn} (${U.fmtBytes(cat.length)})`, 'o'); }
         } else {
           const z = new JSZip(), used = new Set();
-          for (let k = 0; k < sel.length; k++) {
-            const r = sel[k], b = await EQ.DocBuilder.create(TEMPLATE_B64, { dateStyle: $('optDate').value, stamps });
-            const w = b.append(r, photos[k]); if (w.length) shrunk.push([r, w]);
+          for (let k = 0; k < wsel.length; k++) {
+            const r = wsel[k], b = await EQ.DocBuilder.create(TEMPLATE_B64, { dateStyle: $('optDate').value, stamps });
+            const w = b.append(r, wph[k]); if (w.length) shrunk.push([r, w]);
             let nm = U.safeName(r.id) + (dup[r.key] > 1 ? '_' + (r.seq || r.row) : '') + '_' + U.safeName(r.name).slice(0, 30).trim().replace(/[. ]+$/, '');
             while (used.has(nm)) nm += '_x'; used.add(nm);
             z.file(nm + '.docx', await b.finish());
-            bar(60 + (k + 1) / sel.length * 35); if (k % 2 === 0) await U.sleep(0);
+            bar(60 + (k + 1) / wsel.length * 35); if (k % 2 === 0) await U.sleep(0);
           }
           if (cat) z.file(`${CFG.title.replace(/\s+/g, '_')}.html`, cat);
           const zb = await z.generateAsync({ type: 'blob', compression: 'STORE' }), name = `시험장비관리대장_개별_${U.stamp()}.zip`;
-          U.download(zb, name); log(`완료: ${name} (${U.fmtBytes(zb.size)}, Word ${sel.length}개${cat ? ' + 관리대장(HTML)' : ''})`, 'o');
+          U.download(zb, name); log(`완료: ${name} (${U.fmtBytes(zb.size)}, Word ${wsel.length}개${cat ? ' + 관리대장(HTML)' : ''})`, 'o');
         }
         shrunk.forEach(([r, w]) => { log(`[${r.id}] ${w.join(' / ')}`, /넘칠|넘을/.test(w.join()) ? 'e' : 'w'); });
       } else {

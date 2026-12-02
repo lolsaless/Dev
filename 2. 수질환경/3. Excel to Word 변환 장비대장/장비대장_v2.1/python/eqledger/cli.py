@@ -35,7 +35,7 @@ def run_cli(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description='장비관리대장 생성기 v' + VERSION)
     ap.add_argument('--xlsx'); ap.add_argument('--images'); ap.add_argument('--out')
-    ap.add_argument('--sheets', help='장비 시트(쉼표). 생략하면 장비대장·기타장비·이관장비(이 순서로)')
+    ap.add_argument('--sheets', help='장비 시트(쉼표). 생략하면 장비대장·기타장비·이관장비·폐기장비(이 순서로, 폐기장비는 카탈로그에만)')
     ap.add_argument('--comp', help="장비구성 시트 이름 ('' 이면 사용 안 함)")
     ap.add_argument('--zip', action='store_true', help='장비별 Word 파일을 ZIP 으로')
     ap.add_argument('--no-catalog', action='store_true'); ap.add_argument('--catalog-only', action='store_true')

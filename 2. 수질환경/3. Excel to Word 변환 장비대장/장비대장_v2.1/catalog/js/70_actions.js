@@ -55,6 +55,8 @@
     return { bytes, ext: m[1] === 'png' ? 'png' : 'jpg', w: img.naturalWidth, h: img.naturalHeight, key: r.ph };
   }
   async function wordFor(list, name) {
+    const only = new Set(CFG.sheets.catalogOnly || []), skip = list.filter(r => only.has(r.sheet)).length;
+    if (skip) { list = list.filter(r => !only.has(r.sheet)); if (!list.length) { cat.toast('폐기장비는 카탈로그에서만 보이며 Word 로는 만들지 않습니다.'); return; } }
     if (!D.template) { cat.toast('카탈로그에 Word 양식이 없습니다.'); return; }
     if (!list.length) { cat.toast('보이는 장비가 없습니다.'); return; }
     cat.toast(`Word 문서를 만드는 중… (${list.length}대)`);
@@ -64,7 +66,7 @@
       for (const r of list) { b.append(r, await photoOf(r)); }
       const blob = await b.finish();
       U.download(blob, name || `시험장비관리대장_${list.length}대_${U.stamp()}.docx`);
-      cat.toast(`Word 장비관리대장 ${list.length}대(${list.length * 2}쪽)를 저장했습니다.`);
+      cat.toast(`Word 장비관리대장 ${list.length}대(${list.length * 2}쪽)를 저장했습니다.` + (skip ? ` (폐기장비 ${skip}대 제외)` : ''));
     } catch (e) { console.error(e); cat.toast('Word 만들기 실패: ' + (e.message || e)); }
   }
   /* ---------- 편집 내용 확정: 통합 엑셀 / 관리대장 파일 ---------- */
