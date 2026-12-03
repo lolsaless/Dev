@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>2026년 한탄강수계 수질조사 종료회의 — 발표용 대시보드</title>
+<style>
+{{leaflet_css}}</style>
+<style>
+{{dashboard_css}}</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="badge">2026 종료회의</span>
+    <h1>한탄강수계 수질조사 발표 대시보드</h1>
+  </div>
+  <nav class="stepper" id="stepper"></nav>
+  <div class="top-tools">
+    <button class="tbtn" onclick="goStep(curStep-1)" title="이전 단계 (←)">◀</button>
+    <button class="tbtn" onclick="goStep(curStep+1)" title="다음 단계 (→)">▶</button>
+    <button class="tbtn on" id="btnRivers" title="실제 하천 수계선 켜기/끄기 (R)">하천선</button>
+    <select id="baseSel" class="tselect" title="배경지도 선택">
+      <option value="auto">배경: 자동 (연회색/백지도)</option>
+      <option value="vworld_white">V월드 백지도</option>
+      <option value="vworld_base">V월드 일반</option>
+      <option value="vworld_sat">V월드 위성</option>
+      <option value="esri_gray">Esri 연회색</option>
+      <option value="esri">Esri 일반</option>
+      <option value="osm">OSM 지도</option>
+      <option value="none">시군 경계만</option>
+    </select>
+    <button class="tbtn" id="btnNotes" title="발표 대본 열기/닫기 (N)">대본 (N)</button>
+    <button class="tbtn" id="btnFull" title="전체화면 (F)">전체화면</button>
+  </div>
+</header>
+
+<div class="stage-wrap">
+  <main class="stage">
+
+{{slides}}  </main>
+
+  <!-- Presenter Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="ndTitle">STEP 1 발표 대본</h3>
+      <button class="tbtn" onclick="toggleNotes()">닫기</button>
+    </div>
+    <div class="nd-meta" id="ndMeta"></div>
+    <div class="nd-box">
+      <h4>화면 조작 큐(Cue)</h4>
+      <ul id="ndActions"></ul>
+    </div>
+    <div class="nd-box" style="flex:1">
+      <h4>발표 멘트 (구어체 대본)</h4>
+      <div id="ndScript"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+{{leaflet_js}}</script>
+<script>
+{{echarts_js}}</script>
+<script>
+{{data}}</script>
+<script>
+{{app}}</script>
+</body>
+</html>

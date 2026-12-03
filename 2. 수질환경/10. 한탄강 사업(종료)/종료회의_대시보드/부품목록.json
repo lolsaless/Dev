@@ -1,0 +1,173 @@
+[
+  {
+    "slot": null,
+    "path": "문서틀.html",
+    "description": "문서의 head·공통 상단·발표 대본 패널·슬라이드 및 스크립트 삽입 위치",
+    "symbols": "stepper, baseSel, btnRivers, notesDrawer",
+    "change": "브라우저 제목, 상단 버튼, 대본 패널"
+  },
+  {
+    "slot": "leaflet_css",
+    "path": "외부/leaflet.css",
+    "description": "Leaflet 1.9.4 기본 스타일",
+    "symbols": ".leaflet-*",
+    "change": "Leaflet 버전 교체"
+  },
+  {
+    "slot": "dashboard_css",
+    "path": "디자인/발표화면.css",
+    "description": "발표판 전체 스타일과 지도·차트·표·대본 패널 배치",
+    "symbols": ".stage, .slide, .map, .hm-tbl",
+    "change": "글꼴, 색, 슬라이드 배치, 카드와 표 스타일"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/01_조사개요.html",
+    "description": "종료 추진 배경, 조사 범위와 연도별 조사 지점 변경",
+    "symbols": "map1, ch1History",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/02_공간분포.html",
+    "description": "항목·시군 필터와 2026년 농도 지도, 등급분포, 상위 지점",
+    "symbols": "s2Items, s2Sigun, map2, ch2Grade, ch2Top",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/03_신천과지류.html",
+    "description": "신천 종단과 국지 지류 차트의 보기 선택",
+    "symbols": "s3ProfMode, s3TribMode, ch3Prof, ch3Trib",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/04_월별색도.html",
+    "description": "월 슬라이더, 재생, 세월교 보기, 시설 비교",
+    "symbols": "m4Slider, btnPlay4, map4, s4HeatWrap, ch4Sewol, ch4Fac",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/05_7개년평가.html",
+    "description": "7개년 항목군·색도·처리시설 전환과 종합평가 문구",
+    "symbols": "s5Mode, ch5Main, s5FacWrap",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "slides",
+    "path": "화면/06_시군질의응답.html",
+    "description": "시군·시설별 즉석 질의와 상세 시계열 조작 영역",
+    "symbols": "s6Sigun, map6, qItemSeg, qPerSeg, qQuickPicks, ch6Detail",
+    "change": "이 단계의 제목, 설명, 버튼, 차트 자리"
+  },
+  {
+    "slot": "leaflet_js",
+    "path": "외부/leaflet.js",
+    "description": "지도, 도형, 마커, 팝업 엔진",
+    "symbols": "L 1.9.4",
+    "change": "지도 엔진 교체"
+  },
+  {
+    "slot": "echarts_js",
+    "path": "외부/echarts.min.js",
+    "description": "통계 차트 엔진",
+    "symbols": "echarts 5.5.1",
+    "change": "차트 엔진 교체"
+  },
+  {
+    "slot": "data",
+    "path": "자료/시군경계.geojson",
+    "description": "시군 경계 도형",
+    "symbols": "features, properties.focus",
+    "change": "시군 경계 도형 또는 강조 속성",
+    "binding": "window.GEO_SIGUNGU"
+  },
+  {
+    "slot": "data",
+    "path": "자료/하천선.geojson",
+    "description": "하천선과 하천 위계 속성",
+    "symbols": "features, properties.tier, properties.name",
+    "change": "하천선 또는 위계·이름 속성",
+    "binding": "window.GEO_RIVERS"
+  },
+  {
+    "slot": "data",
+    "path": "자료/발표자료.json",
+    "description": "월 인덱스, 37개 지점·7개 시설 집계, 세월교, 33지점 장기 집계, 발표 대본",
+    "symbols": "months, stations, facilities, sincheonOrder, sewolMatrix, cont33, scripts",
+    "change": "측정 시계열, 지점·시설 속성, 종단 순서, 대본",
+    "binding": "const PRES"
+  },
+  {
+    "slot": "app",
+    "path": "공통/01_상태와표기.js",
+    "description": "초기 선택 상태, 지점 색인, 단위·표시 정밀도·화면 기준값과 색상 함수",
+    "symbols": "s2Item, s4Month, qStation, stByName, DEC, UNIT, LIM2",
+    "change": "기본 항목·월·지점, 표시 자릿수, 공통 기준선·색"
+  },
+  {
+    "slot": "app",
+    "path": "공통/02_지도와차트.js",
+    "description": "Leaflet 지도·ECharts 인스턴스를 캐시하고 타일·하천선·행정경계·시설 마커를 구성",
+    "symbols": "maps, getChart, applyBasemap, applyRiverVisibility, ensureMap, facIcon",
+    "change": "지도 위치·외부 타일·하천선/마커 모양, 공통 차트 초기화"
+  },
+  {
+    "slot": "app",
+    "path": "동작/01_조사개요.js",
+    "description": "채수 지점·처리시설 마커와 연도별 조사 지점 수 차트",
+    "symbols": "renderStep1, ch1History",
+    "change": "개요 지도 마커, 조사 이력의 연도별 지점 수"
+  },
+  {
+    "slot": "app",
+    "path": "동작/02_공간분포.js",
+    "description": "집계자료에서 선택 시군의 농도·평균·순위를 표시하고 전체 등급분포를 그림",
+    "symbols": "renderStep2, map2Stat, ch2Grade, ch2Top, jumpToQA",
+    "change": "농도 범례·상위 지점, 고정 등급분포 수치, Q&A 링크"
+  },
+  {
+    "slot": "app",
+    "path": "동작/03_신천과지류.js",
+    "description": "지점 순서대로 신천 종단을 그리고 지류 연도·월 추이를 비교",
+    "symbols": "renderStep3, sincheonOrder, ch3Prof, ch3Trib",
+    "change": "종단 비교 항목, 지류 선정, 차트 기준선·요약문"
+  },
+  {
+    "slot": "app",
+    "path": "동작/04_월별색도.js",
+    "description": "선택 월의 하천·시설 마커, 세월교 열지도·선그래프, 시설 월별 차트",
+    "symbols": "renderStep4Map, renderStep4Right, sewolMatrix, m4MonthLabel",
+    "change": "월별 집계·색도 색상 구간·세월교 및 시설 차트"
+  },
+  {
+    "slot": "app",
+    "path": "동작/05_7개년평가.js",
+    "description": "33개 연속조사 지점의 장기 요약과 7개 처리시설 색도 표",
+    "symbols": "renderStep5, cont33, fac6_mean, s5FacWrap",
+    "change": "항목군·색도 장기 그래프, 시설 연도별 표와 요약문"
+  },
+  {
+    "slot": "app",
+    "path": "동작/06_시군질의응답.js",
+    "description": "시군별 추천 지점, 지도 선택, 항목·기간별 상세 시계열과 Q&A 이동",
+    "symbols": "QA_PRESETS, renderStep6, selectQA, setQItem, jumpToQA",
+    "change": "추천 지점, 측정소·시설 전환, 기간 범위와 상세 차트"
+  },
+  {
+    "slot": "app",
+    "path": "공통/03_이동과대본.js",
+    "description": "단계 전환, 발표 대본, 크기 재계산, 4단계 이탈 시 재생 중지",
+    "symbols": "renderNotes, toggleNotes, stopPlay4, goStep",
+    "change": "단계별 호출, 대본 표시, 재생 정지 조건"
+  },
+  {
+    "slot": "app",
+    "path": "공통/04_시작과이벤트.js",
+    "description": "버튼·필터·키보드·전체화면·리사이즈 연결 후 첫 단계 실행",
+    "symbols": "init, goStep(1), keydown, setInterval",
+    "change": "단축키, 초기 화면, 월 자동재생 속도, 컨트롤 이벤트"
+  }
+]

@@ -1,0 +1,52 @@
+    <!-- STEP 4: 색도 상반기 vs 하반기 안정화 -->
+    <section class="slide" id="slide-4">
+      <div class="slide-head">
+        <div class="sh-left">
+          <span class="step-pill" style="background:#b45309">STEP 4 / 6 · 핵심</span>
+          <h2>색도 현황 — 상반기 급등 후 7월 이후 전 수계·처리시설 동반 안정</h2>
+          <span class="pg-pill">보고서 8~9쪽</span>
+        </div>
+        <div class="sh-right">
+          <button class="chip-btn danger active" id="btnPeak6">2026년 6월 피크 (세월교 48도)</button>
+          <button class="chip-btn good" id="btnStable11">2026년 11월 안정 (세월교 8도)</button>
+          <button class="chip-btn" id="btnPlay4">▶ 월별 자동재생</button>
+        </div>
+      </div>
+      <div class="grid-2 grid-54-46">
+        <div class="card flush">
+          <div class="map-box" id="map4"></div>
+          <div class="map-overlay-top">
+            <div class="map-pill-bar">
+              <strong id="m4MonthLabel" style="font-size:14px;color:var(--red);min-width:95px">2026년 6월</strong>
+              <input type="range" id="m4Slider" min="1" max="11" value="6" style="width:170px;accent-color:var(--navy)">
+              <span style="font-size:11.5px;color:var(--ink-3)">1월 ~ 11월 슬라이드</span>
+            </div>
+          </div>
+          <div class="map-legend">
+            ● 하천 37지점 (파랑 ≤15도 → 빨강 고색도) &nbsp;|&nbsp; ◆ 공공처리시설 7개소 (보라, 방류수)
+          </div>
+          <div class="map-stat-strip" id="map4Stat"></div>
+        </div>
+        <div class="col-stack">
+          <div class="card" style="flex:1.05">
+            <div class="card-h">
+              <h3>목표지점 세월교(한탄강 연4) 월별 색도</h3>
+              <div class="seg" id="s4SewolMode">
+                <button data-m="heat" class="active">7개년 히트맵</button>
+                <button data-m="line">2025 vs 2026 추이</button>
+              </div>
+            </div>
+            <div id="s4HeatWrap" style="flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center"></div>
+            <div class="chart-el" id="ch4Sewol" style="display:none"></div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="card-h">
+              <h3>공공하폐수처리시설 7개소 2026년 월별 색도</h3>
+              <span class="sub">7월 이후 전 시설 큰 폭 하락 (1~6월 → 7~11월)</span>
+            </div>
+            <div class="chart-el" id="ch4Fac"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+

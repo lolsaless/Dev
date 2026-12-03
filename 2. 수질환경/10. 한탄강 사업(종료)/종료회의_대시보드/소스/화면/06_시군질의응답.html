@@ -1,0 +1,62 @@
+    <!-- STEP 6: 종료 안내 & 시군별 즉석 Q&A 지도 -->
+    <section class="slide" id="slide-6">
+      <div class="slide-head">
+        <div class="sh-left">
+          <span class="step-pill" style="background:var(--green)">STEP 6 / 6 · 협의</span>
+          <h2>정기모니터링 종료 안내 및 시군별 즉석 Q&A</h2>
+          <span class="pg-pill">보고서 22쪽</span>
+        </div>
+        <div class="sh-right">
+          <div class="seg" id="s6Sigun">
+            <button data-sg="전체" class="active">전체</button>
+            <button data-sg="양주시">양주시 (12)</button>
+            <button data-sg="포천시">포천시 (14)</button>
+            <button data-sg="동두천시">동두천시 (5)</button>
+            <button data-sg="연천군">연천군 (6)</button>
+            <button data-sg="처리시설">처리시설 (7)</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-banner" style="padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0">
+        <span><strong>[종료 안내]</strong> 2026년 사후관리 조사를 끝으로 <b>15개 하천 37지점 정기조사 종료</b> · <b>12월 의뢰 시료까지 정리 후 최종 송부</b> · 향후 자체 의뢰 시료는 수수료 납부 필요, <b>하천 민원 시료는 적극 협조</b></span>
+      </div>
+      <div class="grid-2 grid-50-50">
+        <div class="card flush">
+          <div class="map-box" id="map6"></div>
+          <div class="map-overlay-top">
+            <div class="map-pill-bar">
+              <strong style="font-size:12.5px;color:var(--navy)">지점을 클릭하면 우측에 7개년 시계열이 즉시 표시됩니다</strong>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h" style="margin-bottom:6px">
+            <div>
+              <h3 id="qName" style="font-size:16px">한탄강 연4</h3>
+              <div id="qMeta" class="sub">한탄강 · 연천군 · 색도 목표지점(세월교)</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <div class="seg" id="qItemSeg">
+                <button data-it="색도" class="active">색도</button>
+                <button data-it="TOC">TOC</button>
+                <button data-it="BOD">BOD</button>
+                <button data-it="SS">SS</button>
+                <button data-it="T-N">T-N</button>
+                <button data-it="T-P">T-P</button>
+              </div>
+              <div class="seg" id="qPerSeg">
+                <button data-p="all" class="active">7개년</button>
+                <button data-p="2026">2026</button>
+              </div>
+            </div>
+          </div>
+          <div class="metric-grid" id="qMetrics" style="margin-bottom:8px"></div>
+          <div class="chart-el" id="ch6Detail"></div>
+          <div style="margin-top:8px;flex-shrink:0">
+            <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px">시군별 주요 질문 지점 빠른 선택:</div>
+            <div class="qa-pills" id="qQuickPicks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
