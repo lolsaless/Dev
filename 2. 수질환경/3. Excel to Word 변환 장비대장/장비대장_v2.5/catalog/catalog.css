@@ -321,8 +321,7 @@ body.has-edits .toast{bottom:90px}
   .menu{left:0;right:auto;min-width:280px}
 }
 
-.lfbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.lfbar input{width:100px;height:36px;border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:0 8px;margin-left:6px}
+.lfbar input[type=number]{width:100px;height:36px;border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:0 8px}
 .lftable{border-collapse:collapse;width:100%;font-size:13px}
 .lftable th,.lftable td{border:1px solid var(--hairline);padding:6px 10px;text-align:left}
 .lftable th{background:var(--surface-strong)}
@@ -371,7 +370,6 @@ table.x tr.hit td{background:#f0f6ff}table.x tr.focus td{background:#dbe9ff}
 .kseg button{height:36px;min-width:96px;padding:0 16px;border:1.5px solid var(--primary);background:#fff;color:var(--primary-active);font-weight:600}
 .kseg button+button{border-left:0;border-radius:0 8px 8px 0}.kseg span+button{border-radius:8px 0 0 8px}
 .kseg button[aria-pressed="true"]{background:var(--primary);color:#fff}
-.lfbar .kseg{margin:0}
 /* 시트 선택 버튼: 가로 스크롤 대신 줄바꿈 */
 .sheetbar .chips{flex:1 1 100%;flex-wrap:wrap;overflow:visible;padding-bottom:0}
 .sheetbar .sp{display:none}.sheetbar .sbox{margin-left:auto}
@@ -410,18 +408,33 @@ table.t,.tablewrap,#sheetTable{background:#fff}
 .psum tr.over td{background:#fff7ed}
 .kseg button{background:#fff;border-color:var(--primary);color:var(--primary)}.kseg button+button+button{border-radius:0 8px 8px 0}.kseg button:nth-of-type(2):not(:last-of-type){border-radius:0}.kseg button[aria-pressed="true"]{background:var(--primary);color:#fff}
 
-.lf-amount{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;min-width:0}
+.lfbar{display:grid;gap:14px}
+.lf-settings{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);align-items:start;gap:14px 24px}
+.lfbar .kseg{display:grid;grid-template-columns:repeat(3,max-content);margin:0}
+.lf-year{display:grid;justify-items:start}
+.lfbar .kseg span,.lf-year span,.lf-presets legend{font-size:13px;line-height:18px;font-weight:700;margin:0 0 6px}
+.lfbar .kseg span{grid-column:1/-1}
 .lf-presets{display:flex;flex-wrap:wrap;gap:6px;min-width:0;margin:0;padding:0;border:0}
-.lf-presets legend{padding:0;margin-bottom:4px;font-size:13px;font-weight:700}
+.lf-presets legend{padding:0}
 .lf-presets label{position:relative;cursor:pointer}
 .lf-presets input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
 .lf-presets span{display:inline-flex;align-items:center;height:36px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-weight:600}
 .lf-presets input:checked+span{background:var(--primary);border-color:var(--primary);color:#fff}
 .lf-presets input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+#lfCustom,.lf-actions,.lf-actions label{display:flex;align-items:center;gap:8px}
+#lfCustom{margin-top:8px}
+.lf-actions{justify-content:flex-end;flex-wrap:wrap;column-gap:14px;border-top:1px solid var(--hairline);padding-top:12px}
+.lf-actions label{white-space:nowrap}
+.lf-actions input{margin:0}
 #lfExport:disabled{opacity:.55;cursor:default}
 #lfResult h4:not(:first-child)+div .lftable{min-width:520px}
+@media (max-width:930px){
+  .lf-settings{grid-template-columns:max-content minmax(0,1fr)}
+  .lf-amount{grid-column:1/-1}
+}
 @media (max-width:520px){
-  .psum-h .kseg,.lfbar .kseg{flex-wrap:wrap}
-  .psum-h .kseg span,.lfbar .kseg span{flex-basis:100%;margin-bottom:5px}
+  .lf-settings{grid-template-columns:minmax(0,1fr)}
+  .psum-h .kseg{flex-wrap:wrap}
+  .psum-h .kseg span{flex-basis:100%;margin-bottom:5px}
   .kseg button{min-width:0;padding:0 8px}
 }

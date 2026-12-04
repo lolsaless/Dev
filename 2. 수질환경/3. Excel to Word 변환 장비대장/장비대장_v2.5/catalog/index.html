@@ -120,12 +120,20 @@
 <div class="scrim" id="life" aria-hidden="true"><div class="dialog" role="dialog" aria-modal="true" aria-label="내구연한·요구자료">
   <div class="dhead"><button class="iconbtn" data-close aria-label="닫기">✕</button><h3>내구연한 현황 · 요구자료</h3><span style="width:40px"></span></div>
   <div class="dbody">
-    <div class="lfbar"><span id="lfMode"></span><label>기준연도 <input type="number" id="lfYear" min="1990" max="2100"></label><div class="lf-amount">
-      <fieldset class="lf-presets" id="lfPresets"><legend>금액 기준</legend></fieldset>
-      <label id="lfCustom" hidden>직접 입력(만원) <input type="number" id="lfMan" min="0" step="0.0001" inputmode="decimal" disabled></label>
+    <div class="lfbar">
+      <div class="lf-settings">
+        <div id="lfMode"></div>
+        <label class="lf-year"><span>기준연도</span><input type="number" id="lfYear" min="1990" max="2100"></label>
+        <div class="lf-amount">
+          <fieldset class="lf-presets" id="lfPresets"><legend>금액 기준</legend></fieldset>
+          <label id="lfCustom" hidden>직접 입력(만원) <input type="number" id="lfMan" min="0" step="0.0001" inputmode="decimal" disabled></label>
+        </div>
+      </div>
+      <div class="lf-actions">
+        <label><input type="checkbox" id="lfCheck"> 확인 장비 시트 포함</label>
+        <button class="btn dark" id="lfExport">엑셀로 보내기</button>
+      </div>
     </div>
-      <label><input type="checkbox" id="lfCheck" style="width:auto;height:auto"> 확인 장비 시트 포함</label>
-      <button class="btn dark" id="lfExport">엑셀로 보내기</button></div>
     <div id="lfResult"></div>
   </div>
 </div></div>
