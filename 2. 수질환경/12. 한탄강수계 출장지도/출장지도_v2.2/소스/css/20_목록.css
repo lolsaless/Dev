@@ -1,0 +1,29 @@
+/* 20_목록.css — 조사지점·처리시설 목록(하천 묶음 접고 펴기) */
+.grp { margin: 8px 6px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.grp.dim { opacity: .5; }
+.grp-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 700; color: var(--ink); font-size: 13.5px; cursor: pointer;
+  border-radius: var(--radius); }
+.grp-h:hover { background: var(--panel-2); }
+.grp.open > .grp-h { border-radius: var(--radius) var(--radius) 0 0; border-bottom: 1px solid var(--line); }
+.grp-h .sys { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+.grp-h .n { margin-left: auto; font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+.grp-h .n b { color: var(--blue); }
+.grp-h .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.grp .caret { display: inline-block; transition: transform .15s; color: var(--ink-3); font-size: 10px; width: 10px; }
+.grp.open .caret { transform: rotate(90deg); }
+.grp-b { display: none; padding: 2px 0 4px; }
+.grp.open .grp-b { display: block; }
+.grp-add { border: 1px solid var(--line); background: #fff; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--blue); padding: 3px 7px; cursor: pointer; }
+.grp-add:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f1f2f4; }
+.row:last-child { border-bottom: 0; }
+.row:hover { background: #f5f8fd; }
+.row.chk { background: var(--check); }
+.row.inplan { box-shadow: inset 3px 0 0 var(--blue); }
+.row .txt { flex: 1; min-width: 0; }
+.row .nm { font-weight: 700; color: var(--ink); font-size: 13.5px; }
+.row .sub { color: var(--ink-3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+.row .add { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer;
+  color: var(--blue); font-weight: 700; flex-shrink: 0; }
+.row .add.on { background: var(--blue); color: #fff; border-color: var(--blue); }
