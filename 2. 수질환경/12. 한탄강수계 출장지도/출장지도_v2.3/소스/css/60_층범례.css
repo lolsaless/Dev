@@ -1,0 +1,17 @@
+/* 60_층범례.css — '지도 층' 탭(보이는 층 + 범례)과 '안내' 탭 */
+.layers { padding: 6px 16px 14px; overflow: auto; flex: 1; }
+.layers h3 { font-size: 13px; margin: 14px 0 6px; color: var(--ink); }
+.layers label { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; color: var(--ink-2); font-size: 13px; border-bottom: 1px solid #f4f5f7; }
+.layers label input { width: 16px; height: 16px; accent-color: var(--blue); }
+.layers .sw { width: 16px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend .r { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; color: var(--ink-2); }
+.legend .ln { display: inline-block; width: 22px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+.legend .ln.dash { background: repeating-linear-gradient(90deg, #64748b 0 3px, transparent 3px 7px); }
+.legend .sw2 { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.legend .note { color: var(--ink-3); font-size: 11px; margin-top: 6px; line-height: 1.5; }
+.info { padding: 10px 16px; overflow: auto; line-height: 1.65; color: var(--ink-2); }
+.info h3 { font-size: 13.5px; color: var(--ink); margin: 14px 0 4px; }
+.info table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.info td, .info th { border-bottom: 1px solid var(--line); padding: 4px; text-align: left; vertical-align: top; }
+.info ul, .info ol { padding-left: 18px; margin: 4px 0; }
+.info .warn li { color: var(--check-ink); }
