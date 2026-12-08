@@ -1,0 +1,25 @@
+/* 56_지도검색.css — [지도검색] 단추, 결과 목록, 지도 핀 */
+.hbtn.on, .hbtn.on:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.search .go { border: 0; background: var(--blue); color: #fff; font-weight: 700; font-size: 13px; padding: 0 14px; align-self: stretch; cursor: pointer; }
+.findpane { display: none; flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); }
+.side.finding .findpane { display: block; }
+.side.finding .rivbar, .side.finding .tabs, .side.finding .pane { display: none; }
+.find-help { padding: 22px 18px; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.find-help span { color: var(--ink-3); font-size: 12px; }
+.find-head { padding: 12px 16px 5px; font-size: 12px; font-weight: 800; color: var(--ink); }
+.find-head span { font-weight: 600; color: var(--ink-3); }
+.findpane .notice { margin: 4px 16px 8px; }
+.find-row { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: #fff; padding: 9px 16px; cursor: pointer; font: inherit; }
+.find-row:hover, .find-row.active { background: #eef5ff; }
+.find-row i { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #e5484d; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.find-row.local i { background: #e8f0fb; color: var(--blue); }
+.find-row span { min-width: 0; }
+.find-row b { font-size: 13.5px; color: var(--ink); }
+.find-row em { font-style: normal; font-size: 11px; color: var(--ink-3); }
+.find-row small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.find-row small.near { font-size: 11px; color: var(--ink-3); }
+.find-none { padding: 12px 16px; font-size: 12.5px; color: var(--ink-3); }
+.find-more { margin: 10px 16px 16px; }
+.findpin { width: 24px; height: 24px; background: #e5484d; border: 2px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+.findpin span { transform: rotate(45deg); color: #fff; font-size: 11px; font-weight: 800; }
+.placedot { width: 14px; height: 14px; border-radius: 4px; background: #e5484d; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); box-sizing: border-box; }

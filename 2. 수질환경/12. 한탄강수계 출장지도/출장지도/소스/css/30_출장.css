@@ -1,0 +1,34 @@
+/* 30_출장.css — 출장 계획 탭과 지도 위 순번·출발 표식 */
+.plan-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.plan-row { display: flex; gap: 6px; align-items: center; }
+.plan-row input, .plan-row select { border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; font-size: 12.5px; min-width: 0; background: #fff; }
+.plan-row input#planName, .plan-row select#planSaved, .plan-row select#startSel { flex: 1; }
+.plan-row .lbl { font-size: 12px; color: var(--ink-3); font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.trip-start { margin: 8px 8px 2px; padding: 6px 10px; border-radius: 8px; background: var(--blue-soft); color: var(--blue-2); font-weight: 700; font-size: 12px; }
+.trip-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; border-bottom: 1px solid #f1f2f4; }
+.trip-item .no { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 11.5px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.trip-item .ti-main { flex: 1; min-width: 0; }
+.trip-item .nm { font-weight: 700; cursor: pointer; font-size: 13.5px; }
+.trip-item .leg { color: var(--ink-3); font-size: 11.5px; margin-top: 2px; }
+.trip-item .ti-act { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 11.5px; }
+.trip-item .ti-act label { display: flex; align-items: center; gap: 3px; color: var(--ink-2); cursor: pointer; }
+.trip-item a { color: var(--blue); font-size: 11.5px; text-decoration: none; }
+.trip-item .ctl { display: flex; flex-direction: column; gap: 2px; }
+.trip-item .ctl button { border: 1px solid var(--line); background: #fff; border-radius: 4px; font-size: 10px; cursor: pointer; padding: 0 5px; line-height: 17px; color: var(--ink-3); }
+.trip-item.done { background: var(--done); }          /* 연녹색 = 완료 */
+.trip-item.done .nm { color: #166534; }
+.trip-foot { border-top: 1px solid var(--line); padding: 10px 14px 12px; flex-shrink: 0; background: #fff; }
+.trip-foot .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.empty-plan { margin: 16px 12px; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-3); line-height: 1.8; font-size: 12.5px; }
+#tripSum { font-size: 12.5px; color: var(--ink-2); }
+.tripno { width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.tripno.done { background: #16a34a; }
+.startmk { width: 30px; height: 30px; border-radius: 50%; background: #222; color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+/* 아래 단추: 3칸 × 2줄, 모두 같은 크기. 비우기는 합계 줄 오른쪽의 작은 글자 단추 */
+.sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.link-btn { border: 0; background: none; color: #b91c1c; font-size: 12px; cursor: pointer; padding: 2px 4px; white-space: nowrap; }
+.btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.btn-grid .chip-btn { width: 100%; height: 36px; padding: 0 4px; margin: 0; justify-content: center; text-align: center; white-space: nowrap; }
