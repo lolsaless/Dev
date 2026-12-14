@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 패턴 비교 도감 v2.0</title>
+<meta name="claude:search" content="비슷한 UI 패턴들을 같은 상황에 나란히 놓고 직접 눌러 보며 비교하는 도감. 피드백·입력·탐색·데이터 표시·행동·시각 6개 분류의 비교 주제마다 동작하는 데모, 판단 기준, 흔한 실수, 메모 칸이 있다. UI 패턴 라이브러리, 디자인 패턴 사전, UX 참고서.">
+<style>
+/* ===== 바꿀 수 있는 값: 색·글꼴 ===== */
+:root{
+  --bg:#f3f4f7; --panel:#fff; --ink:#1b2130; --sub:#5c6577; --line:#e1e4ea; --soft:#f6f7f9;
+  --accent:#3563e9; --accent-soft:#e8eefd; --ok:#2f9e44; --ok-soft:#e3f7e8; --warn:#e8a400; --warn-soft:#fff6db;
+  --danger:#d6336c; --danger-soft:#fde8ef; --gray:#8b93a1;
+  --c1:#e8590c; --c2:#0c8a6a; --c3:#7048e8; --c4:#1098ad;
+  --r:14px;
+  font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+
+/* ----- 왼쪽 목록 ----- */
+nav{background:#131926;color:#cfd6e4;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.nav-top{padding:16px 14px 10px;border-bottom:1px solid #222b3d}
+.nav-top h1{font-size:17px;color:#fff;margin:0}
+.nav-top .ver{font-size:12px;color:#8a93a6;margin:2px 0 10px}
+#q{width:100%;border:0;border-radius:9px;padding:9px 11px;background:#222b3d;color:#fff;font-size:14px}
+#q::placeholder{color:#7d879b}
+.nav-tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nav-tools button{border:0;background:#222b3d;color:#cfd6e4;border-radius:999px;padding:4px 10px;font-size:12px}
+.nav-tools button.on{background:var(--accent);color:#fff}
+.nav-list{overflow:auto;flex:1;padding:8px 8px 30px}
+.nav-cat{font-size:12px;color:#8a93a6;margin:14px 8px 4px;font-weight:700;display:flex;justify-content:space-between}
+.nav-list button.it{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:7px 9px;border-radius:8px;font-size:13.5px;color:#cfd6e4}
+.nav-list button.it:hover{background:#1e2636}
+.nav-list button.it.on{background:var(--accent);color:#fff}
+.nav-list .no{font-size:11px;color:#6d778b;width:26px;flex:none}
+.nav-list button.on .no{color:#dfe6ff}
+.nav-list .st{margin-left:auto;font-size:11px}
+.nav-home{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:8px 9px;border-radius:8px;font-weight:700}
+.nav-home.on{background:var(--accent)}
+
+/* ----- 본문 ----- */
+main{padding:26px 32px 80px;max-width:1280px;width:100%}
+.crumb{font-size:13px;color:var(--sub);margin-bottom:4px}
+.crumb b{color:var(--accent)}
+h2.title{font-size:28px;margin:0 0 6px;line-height:1.2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.star{border:0;background:none;font-size:22px;color:#c3c9d4;padding:0 4px}
+.star.on{color:#f2b300}
+.q{font-size:16px;color:var(--sub);margin:0 0 18px}
+.q b{color:var(--ink)}
+.opts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden}
+.opt-h{padding:12px 14px 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.opt-h .k{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;flex:none;align-self:center}
+.opt-h b{font-size:16px}
+.opt-h small{color:var(--gray);font-size:12px}
+.stage{margin:0 12px;height:230px;border:1px solid var(--line);border-radius:12px;background:#fbfbfd;position:relative;overflow:hidden}
+.stage-tools{display:flex;justify-content:flex-end;padding:4px 12px 0}
+.stage-tools button{border:0;background:none;color:var(--gray);font-size:12px}
+.opt-b{padding:8px 14px 14px;font-size:13.5px}
+.opt-b .when{background:var(--soft);border-radius:8px;padding:7px 9px;margin-bottom:8px}
+.opt-b ul{margin:0;padding-left:18px}
+.opt-b li{margin:2px 0}
+.opt-b li.g::marker{content:"＋ ";color:var(--ok)}
+.opt-b li.x::marker{content:"－ ";color:var(--danger)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-top:18px}
+.card h4{margin:0 0 10px;font-size:16px}
+.rule{margin:0;padding-left:20px}
+.rule li{margin:4px 0}
+.warnbox{background:var(--warn-soft);border-color:#f1dea0}
+.memo textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;font-size:14px}
+.memo .hint{font-size:12.5px;color:var(--sub);margin-top:6px}
+.rel{display:flex;gap:8px;flex-wrap:wrap}
+.rel button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.rel button:hover{border-color:var(--accent);color:var(--accent)}
+.pn{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.pn button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:48%;text-align:left}
+.pn button:hover{border-color:var(--accent)}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{font-size:13px;color:var(--sub)}
+.scroll{overflow-x:auto}
+
+/* 홈 */
+.hero{background:linear-gradient(120deg,#1b2a52,#3563e9);color:#fff;border-radius:18px;padding:26px 28px;margin-bottom:20px}
+.hero h2{margin:0 0 6px;font-size:28px}
+.hero p{margin:0;opacity:.9;max-width:760px}
+.hero .nums{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+.hero .nums div{font-size:13px;opacity:.85}
+.hero .nums b{display:block;font-size:26px;opacity:1}
+.catgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.catcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.catcard h3{margin:0 0 4px;font-size:17px}
+.catcard p{margin:0 0 10px;color:var(--sub);font-size:13.5px}
+.catcard button{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 0;font-size:14px;color:var(--ink)}
+.catcard button:hover{color:var(--accent)}
+.sit{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.sit div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sit b{display:block;margin-bottom:6px}
+.sit button{border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12.5px;margin:2px 4px 2px 0}
+.empty-search{background:#fff;border-radius:12px;padding:30px;text-align:center;color:var(--sub)}
+
+/* ===== 데모 상자 안 공통 부품 (짧은 이름) ===== */
+.d{position:absolute;inset:0;padding:14px;overflow:auto;font-size:14px}
+.d.c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.d.np{padding:0}
+.b{border:0;border-radius:9px;padding:8px 13px;background:#eceef3;font-weight:600;font-size:13.5px}
+.b.p{background:var(--accent);color:#fff}
+.b.d{background:var(--danger);color:#fff}
+.b.o{background:#fff;border:1px solid #cfd4dc}
+.b.t{background:none;color:var(--accent);padding:8px 6px}
+.b.s{padding:5px 10px;font-size:12.5px}
+.b:disabled{opacity:.4;cursor:default}
+.b:active:not(:disabled){transform:scale(.97)}
+.w{width:100%}
+.in{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
+.in.bad{border-color:var(--danger)}
+.in.good{border-color:var(--ok)}
+.lb{display:block;font-size:12.5px;font-weight:600;margin:0 0 4px}
+.hp{font-size:12px;color:var(--gray);margin-top:3px}
+.hp.bad{color:var(--danger)}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.mt{margin-top:8px}
+.mut{color:var(--gray);font-size:12.5px}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #eef0f3;background:#fff}
+.lst li .f{flex:1}
+.lst small{display:block;color:var(--gray);font-size:11.5px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfd4dc;border-radius:999px;padding:3px 10px;font-size:12.5px;background:#fff}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip button{border:0;background:none;padding:0 0 0 2px;color:var(--gray)}
+.bdg{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:11px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;font-weight:600}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.wa{background:var(--warn-soft);color:#a37400}.tag.er{background:var(--danger-soft);color:var(--danger)}.tag.gr{background:#eef0f3;color:var(--sub)}
+.tst{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#222;color:#fff;padding:7px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap;z-index:30;animation:tst 2.2s forwards;display:flex;gap:10px;align-items:center}
+.tst button{border:0;background:none;color:#8fb0ff;font-weight:700;padding:0}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,8px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.tst.long{animation-duration:4.5s}
+.dim{position:absolute;inset:0;background:rgba(10,14,22,.42);display:grid;place-items:center;z-index:40;animation:fi .15s}
+@keyframes fi{from{opacity:0}}
+.mdl{width:84%;background:#fff;border-radius:12px;padding:14px;box-shadow:0 10px 26px rgba(0,0,0,.25);animation:pop .16s;text-align:left}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.mdl h5{margin:0 0 6px;font-size:14.5px}
+.mdl p{margin:0 0 12px;color:var(--sub);font-size:13px}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.sht{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;padding:10px 14px 14px;z-index:41;animation:up .2s;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.sht .grip{width:34px;height:4px;background:#d5d9e0;border-radius:4px;margin:0 auto 8px}
+@keyframes up{from{transform:translateY(100%)}}
+.side{position:absolute;top:0;bottom:0;right:0;width:70%;background:#fff;z-index:41;padding:14px;box-shadow:-6px 0 20px rgba(0,0,0,.12);animation:sl .2s}
+.side.l{left:0;right:auto;animation-name:sll}
+@keyframes sl{from{transform:translateX(100%)}}
+@keyframes sll{from{transform:translateX(-100%)}}
+.tg{position:relative;width:42px;height:24px;border-radius:999px;background:#cfd4dc;border:0;transition:background .2s;flex:none;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tg.on{background:var(--accent)}
+.tg.on::after{transform:translateX(18px)}
+.seg{display:inline-flex;background:#eceef3;border-radius:9px;padding:3px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:7px;font-size:13px}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs{display:flex;border-bottom:1px solid #e1e4ea}
+.tabs button{border:0;background:none;padding:8px 12px;font-size:13.5px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:700}
+.skl{background:linear-gradient(90deg,#eceef2 25%,#f6f7f9 50%,#eceef2 75%);background-size:200% 100%;animation:skl 1.2s infinite;border-radius:6px}
+@keyframes skl{to{background-position:-200% 0}}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid #dfe3e9;border-top-color:var(--accent);border-radius:50%;animation:spn .7s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
+.pb{height:8px;background:#eceff3;border-radius:999px;overflow:hidden;width:100%}
+.pb i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.tbl th,.tbl td{padding:6px 7px;border-bottom:1px solid #eef0f3;text-align:left;white-space:nowrap}
+.tbl th{background:#f6f7f9;font-weight:600;color:var(--sub);position:sticky;top:0}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.sort{cursor:pointer;user-select:none}
+.tbl th.sort:hover{color:var(--accent)}
+.crd{background:#fff;border:1px solid #e6e9ee;border-radius:10px;padding:10px}
+.tip{position:absolute;background:#222;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:20;pointer-events:none}
+.pop{position:absolute;background:#fff;border:1px solid #dfe3e9;border-radius:10px;padding:10px;font-size:12.5px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.12);width:190px;text-align:left}
+.menu{position:absolute;background:#fff;border:1px solid #dfe3e9;border-radius:10px;padding:4px;z-index:25;box-shadow:0 6px 20px rgba(0,0,0,.14);min-width:120px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;font-size:13px}
+.menu button:hover{background:#f1f3f6}
+.drop{border:2px dashed #cfd4dc;border-radius:12px;padding:20px;text-align:center;color:var(--sub);transition:.15s}
+.drop.ov{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.mini-app{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.mini-bar{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #eef0f3;font-weight:700;font-size:13.5px}
+.mini-body{flex:1;overflow:auto;position:relative}
+.ic{border:0;background:none;font-size:17px;width:30px;height:30px;border-radius:7px;display:inline-grid;place-items:center}
+.ic:hover{background:#f1f3f6}
+.svgi{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{position:relative;height:auto;max-height:55vh}
+  main{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{nav,.stage,.memo,.pn{display:none}.layout{display:block}}
+
+</style>
+</head>
+<body>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+/* ---- core.js ---- */
+"use strict";
+/* =========================================================
+   UI 패턴 비교 도감 — 엔진
+   - 비교 항목은 data_*.js 에서 G.push({...}) 로 등록한다.
+   - 이 파일은 화면(목록·홈·상세·검색·메모)만 담당한다.
+   ========================================================= */
+const APP_VER = "v2.0";
+const MEMO_KEY = "ui-dogam-memo-v1";   // 브라우저에 메모·즐겨찾기 저장하는 이름 (바꾸면 기존 메모가 안 보임)
+const V1_LINK = "../UI비교_v1.0/UI비교.html";
+
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* 분류 */
+const CATS = [
+  {id:"fb",  name:"피드백·알림",   desc:"사용자에게 결과·상태·경고를 알려주는 방법"},
+  {id:"in",  name:"입력·선택",     desc:"값을 쓰고 고르게 하는 방법"},
+  {id:"nav", name:"탐색·이동",     desc:"화면 사이를 오가고 원하는 것을 찾는 방법"},
+  {id:"ds",  name:"데이터 표시",   desc:"목록·표·숫자·상태를 보여주는 방법"},
+  {id:"act", name:"행동·버튼",     desc:"누르고, 지우고, 옮기고, 한꺼번에 처리하는 방법"},
+  {id:"vis", name:"시각·레이아웃", desc:"색·여백·글자·움직임으로 읽기 쉽게 만드는 방법"},
+];
+const OPT_COLORS = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+const G = [];   // 모든 비교 항목
+
+/* ---------- 데모용 공통 부품 ---------- */
+function D(stage, html, cls=""){ const d=document.createElement("div"); d.className="d "+cls; d.innerHTML=html; stage.appendChild(d); return d; }
+function toast(host, msg, undo){
+  $$(".tst",host).forEach(x=>x.remove());
+  const t=document.createElement("div"); t.className="tst"+(undo?" long":"");
+  t.innerHTML=`<span>${esc(msg)}</span>`+(undo?`<button>실행취소</button>`:"");
+  if(undo) $("button",t).onclick=()=>{ t.remove(); undo(); };
+  host.appendChild(t); setTimeout(()=>t.remove(), undo?4600:2300); return t;
+}
+function modal(host, title, msg, buttons){
+  const dim=document.createElement("div"); dim.className="dim";
+  dim.innerHTML=`<div class="mdl" role="dialog" aria-modal="true"><h5>${title}</h5><p>${msg}</p><div class="acts"></div></div>`;
+  buttons.forEach(b=>{ const e=document.createElement("button"); e.className="b s "+(b.k||""); e.textContent=b.t;
+    e.onclick=()=>{ dim.remove(); b.fn&&b.fn(); }; $(".acts",dim).appendChild(e); });
+  host.appendChild(dim); $(".acts button:last-child",dim).focus(); return dim;
+}
+function overlay(host, cls, html){
+  const dim=document.createElement("div"); dim.className="dim"; dim.style.display="block";
+  const p=document.createElement("div"); p.className=cls; p.innerHTML=html;
+  const close=()=>{dim.remove();p.remove();};
+  dim.onclick=close; host.append(dim,p); return {p,close};
+}
+const SITES = ["한탄강 1지점","한탄강 2지점","영평천 상류","차탄천 하류","포천천 중류","신천 합류부","임진강 본류","문산천 하류"];
+const ICON = {   // 외부 아이콘 없이 쓰는 간단한 SVG
+  home:'<svg class="svgi" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  list:'<svg class="svgi" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  map:'<svg class="svgi" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"/></svg>',
+  chart:'<svg class="svgi" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  gear:'<svg class="svgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  trash:'<svg class="svgi" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  edit:'<svg class="svgi" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  copy:'<svg class="svgi" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check:'<svg class="svgi" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
+  share:'<svg class="svgi" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  dl:'<svg class="svgi" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  search:'<svg class="svgi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  info:'<svg class="svgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  warn:'<svg class="svgi" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  more:'<svg class="svgi" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
+  plus:'<svg class="svgi" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+/* ---------- 메모·즐겨찾기 저장 (브라우저 안에만) ---------- */
+let STORE = {memo:{}, fav:{}};
+try { STORE = Object.assign(STORE, JSON.parse(localStorage.getItem(MEMO_KEY)||"{}")); } catch(e){}
+const save = () => { try { localStorage.setItem(MEMO_KEY, JSON.stringify(STORE)); } catch(e){} };
+
+/* ---------- 화면 상태 ---------- */
+let cur = "home", filter = "all", query = "";
+const norm = s => String(s).normalize("NFC").toLowerCase().replace(/\s+/g,"");
+function haystack(g){ return norm([g.title,g.q,g.tags||"",...g.opts.map(o=>o.n+" "+(o.en||"")+" "+o.when)].join(" ")); }
+
+function renderNav(){
+  const list = G.filter(g => (filter==="all" || (filter==="fav"&&STORE.fav[g.id]) || (filter==="memo"&&STORE.memo[g.id])) && (!query || haystack(g).includes(norm(query))));
+  let h = `<button class="nav-home ${cur==="home"?"on":""}" data-id="home">★ 처음 화면 (한눈에 보기)</button>`;
+  CATS.forEach(c=>{
+    const items = list.filter(g=>g.cat===c.id); if(!items.length) return;
+    h += `<div class="nav-cat"><span>${c.name}</span><span>${items.length}</span></div>`;
+    h += items.map(g=>`<button class="it ${cur===g.id?"on":""}" data-id="${g.id}"><span class="no">${g.no}</span>${esc(g.title)}<span class="st">${STORE.fav[g.id]?"★":""}${STORE.memo[g.id]?"✎":""}</span></button>`).join("");
+  });
+  if(!list.length) h += `<div class="nav-cat">검색 결과 없음</div>`;
+  $(".nav-list").innerHTML = h;
+  $$(".nav-list button").forEach(b=>b.onclick=()=>go(b.dataset.id));
+  $$(".nav-tools button[data-f]").forEach(b=>b.classList.toggle("on", b.dataset.f===filter));
+  const on = $(".nav-list button.on"); if(on && on.scrollIntoViewIfNeeded) on.scrollIntoViewIfNeeded(false);
+}
+
+function go(id, push=true){
+  cur = G.some(g=>g.id===id) ? id : "home";
+  if(push){ try{ history.replaceState(null,"","#"+cur); }catch(e){ location.hash = cur; } }
+  renderNav();
+  cur==="home" ? renderHome() : renderGroup(G.find(g=>g.id===cur));
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  const nOpt = G.reduce((s,g)=>s+g.opts.length,0);
+  const main = $("#main");
+  main.innerHTML = `
+  <div class="hero"><h2>UI 패턴 비교 도감</h2>
+    <p>비슷해 보이지만 쓰임이 다른 UI들을 <b>같은 상황</b>에 나란히 놓고, 직접 눌러 보며 비교합니다. 프로그램을 만들 때 "여기엔 뭘 써야 하지?" 싶으면 아래 <b>상황으로 찾기</b>나 왼쪽 검색을 쓰세요.</p>
+    <div class="nums"><div><b>${G.length}</b>비교 주제</div><div><b>${nOpt}</b>UI 패턴</div><div><b>${CATS.length}</b>분류</div><div><b>0</b>외부 연결</div></div></div>
+  <div class="card" style="margin-top:0"><h4>🧭 상황으로 찾기</h4><div class="sit">${SITUATIONS.map(s=>`<div><b>${s.q}</b>${s.ids.filter(id=>G.some(g=>g.id===id)).map(id=>`<button data-id="${id}">${esc(G.find(g=>g.id===id).title)}</button>`).join("")}</div>`).join("")}</div></div>
+  <div class="card"><h4>📚 분류별 목록</h4><div class="catgrid">${CATS.map(c=>`<div class="catcard"><h3>${c.name}</h3><p>${c.desc}</p>${G.filter(g=>g.cat===c.id).map(g=>`<button data-id="${g.id}">${g.no}. ${esc(g.title)}</button>`).join("")}</div>`).join("")}</div></div>
+  <div class="card"><h4>✍️ 내 메모 모아 보기</h4>
+    <p class="mut" style="margin:0 0 10px">각 주제 아래 메모 칸에 "이건 이렇게 하면 더 낫겠다"를 적어 두면 여기서 한꺼번에 내보낼 수 있습니다. 내보낸 MD 파일을 Claude에게 주면 다음 개발에 반영하기 쉬워요. (메모는 이 PC의 이 브라우저에만 저장됩니다)</p>
+    <div class="row" style="flex-wrap:wrap"><button class="b p" id="exp">메모 MD로 내보내기</button><button class="b o" id="cpy">메모 복사</button><span class="mut" id="memoCount"></span></div></div>
+  <div class="card"><h4>🔬 직접 측정해 보는 실험실 (v1)</h4><p style="margin:0">9쌍(알럿/컨펌 등)을 휴대폰 화면 두 개에서 같은 과제로 클릭 수·시간을 재 보는 1단계 프로그램은 <a href="${V1_LINK}">UI비교_v1.0 열기</a>에 있습니다. (같은 상위 폴더에 함께 있을 때만 열립니다)</p></div>`;
+  $$("[data-id]",main).forEach(b=>b.onclick=()=>go(b.dataset.id));
+  const n = Object.keys(STORE.memo).filter(k=>STORE.memo[k]).length;
+  $("#memoCount").textContent = `저장된 메모 ${n}개`;
+  $("#exp").onclick = exportMemo;
+  $("#cpy").onclick = async e => { try{ await navigator.clipboard.writeText(memoMD()); e.target.textContent="복사됨 ✓"; }catch(err){ e.target.textContent="복사 실패 — 내보내기를 쓰세요"; } };
+}
+
+function memoMD(){
+  const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  let md = `# UI 도감 메모 (${ds})\n\n`;
+  G.filter(g=>STORE.memo[g.id]||STORE.fav[g.id]).forEach(g=>{
+    md += `## ${g.no}. ${g.title}${STORE.fav[g.id]?" ★":""}\n- 비교 대상: ${g.opts.map(o=>o.n).join(" / ")}\n`;
+    if(STORE.memo[g.id]) md += `\n${STORE.memo[g.id]}\n`;
+    md += "\n";
+  });
+  return md;
+}
+function exportMemo(){
+  const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([memoMD()],{type:"text/markdown;charset=utf-8"}));
+  a.download = `UI도감_메모_${ds}.md`; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+function mountDemo(stage, o){
+  stage.innerHTML = "";
+  try { o.demo(stage); }
+  catch(e){ stage.innerHTML = `<div class="d c"><span class="tag er">데모 오류</span><span class="mut">${esc(e.message)}</span></div>`; console.error(e); }
+}
+
+function renderGroup(g){
+  const c = CATS.find(x=>x.id===g.cat), idx = G.indexOf(g), prev = G[idx-1], next = G[idx+1];
+  const main = $("#main");
+  main.innerHTML = `
+  <div class="crumb"><b>${c.name}</b> · ${g.no}</div>
+  <h2 class="title">${esc(g.title)} <button class="star ${STORE.fav[g.id]?"on":""}" title="즐겨찾기">★</button></h2>
+  <p class="q">${g.q}</p>
+  <div class="opts">${g.opts.map((o,k)=>`
+    <div class="opt"><div class="opt-h"><span class="k" style="background:${OPT_COLORS[k]}">${"ABCD"[k]}</span><b>${o.n}</b><small>${o.en||""}</small></div>
+      <div class="stage" data-k="${k}"></div><div class="stage-tools"><button data-r="${k}">↺ 처음 상태로</button></div>
+      <div class="opt-b"><div class="when"><b>이럴 때</b> ${o.when}</div><ul>${(o.good||[]).map(x=>`<li class="g">${x}</li>`).join("")}${(o.bad||[]).map(x=>`<li class="x">${x}</li>`).join("")}</ul></div></div>`).join("")}</div>
+  <div class="card"><h4>🧭 판단 기준 (이럴 땐 이걸)</h4><ol class="rule">${g.rule.map(r=>`<li>${r}</li>`).join("")}</ol></div>
+  ${g.trap?`<div class="card warnbox"><h4>⚠️ 흔한 실수</h4><p style="margin:0">${g.trap}</p></div>`:""}
+  ${g.mine?`<div class="card"><h4>🛠 내 업무 도구에 적용하면</h4><p style="margin:0">${g.mine}</p></div>`:""}
+  ${g.rel&&g.rel.length?`<div class="card"><h4>🔗 함께 보면 좋은 비교</h4><div class="rel">${g.rel.filter(id=>G.some(x=>x.id===id)).map(id=>`<button data-id="${id}">${esc(G.find(x=>x.id===id).title)}</button>`).join("")}</div></div>`:""}
+  <div class="card memo"><h4>✍️ 내 메모</h4><textarea id="memo" placeholder="써 보니 어땠는지, 내 프로그램에선 어떻게 할지, 더 나은 방법 아이디어를 적어 두세요."></textarea><div class="hint">입력하면 자동 저장 (이 브라우저에만). 처음 화면에서 MD로 내보낼 수 있습니다.</div></div>
+  <div class="pn">${prev?`<button data-id="${prev.id}">← ${prev.no}. ${esc(prev.title)}</button>`:"<span></span>"}${next?`<button data-id="${next.id}">${next.no}. ${esc(next.title)} →</button>`:"<span></span>"}</div>`;
+  $$(".stage",main).forEach(s=>mountDemo(s, g.opts[+s.dataset.k]));
+  $$("[data-r]",main).forEach(b=>b.onclick=()=>{ const s=$(`.stage[data-k="${b.dataset.r}"]`,main); const fresh=s.cloneNode(false); s.replaceWith(fresh); mountDemo(fresh, g.opts[+b.dataset.r]); });
+  $$("[data-id]",main).forEach(b=>b.onclick=()=>go(b.dataset.id));
+  $(".star",main).onclick=e=>{ STORE.fav[g.id]=!STORE.fav[g.id]; if(!STORE.fav[g.id]) delete STORE.fav[g.id]; save(); e.target.classList.toggle("on"); renderNav(); };
+  const m=$("#memo"); m.value=STORE.memo[g.id]||"";
+  let tm; m.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const v=m.value.trim(); if(v) STORE.memo[g.id]=m.value; else delete STORE.memo[g.id]; save(); renderNav(); },400); };
+}
+
+function boot(){
+  const ci = id => CATS.findIndex(c=>c.id===id);
+  G.sort((x,y)=>ci(x.cat)-ci(y.cat));   // 분류 순서대로 (같은 분류 안에선 등록 순서 유지)
+  G.forEach((g,i)=>{ g.no = String(i+1).padStart(2,"0"); });
+  $("#nav").innerHTML = `<div class="nav-top"><h1>UI 패턴 비교 도감</h1><div class="ver">${APP_VER} · ${G.length}개 주제 · 인터넷 없이 동작</div>
+    <input id="q" type="search" placeholder="검색 (예: 삭제, 날짜, 표, 로딩)">
+    <div class="nav-tools"><button data-f="all">전체</button><button data-f="fav">★ 즐겨찾기</button><button data-f="memo">✎ 메모 있음</button></div></div>
+    <div class="nav-list"></div>`;
+  $("#q").oninput = e => { query = e.target.value; renderNav(); };
+  $$(".nav-tools button[data-f]").forEach(b=>b.onclick=()=>{ filter=b.dataset.f; renderNav(); });
+  window.addEventListener("hashchange", ()=>{ const id=location.hash.slice(1); if(id!==cur) go(id,false); });
+  document.addEventListener("keydown", e=>{
+    if(e.target.matches("input,textarea,select")) return;
+    if(e.key==="/"){ e.preventDefault(); $("#q").focus(); }
+    const i = G.findIndex(g=>g.id===cur);
+    if(e.key==="ArrowRight" && i<G.length-1) go(G[i+1].id);
+    if(e.key==="ArrowLeft" && i>0) go(G[i-1].id);
+    if(e.key==="ArrowLeft" && i===0) go("home");
+  });
+  go(decodeURIComponent(location.hash.slice(1))||"home", false);
+}
+
+/* ---- data_fb.js ---- */
+/* ===================== 피드백·알림 ===================== */
+G.push({
+  id:"notice", cat:"fb", title:"알럿 · 컨펌 · 토스트 · 스낵바",
+  q:"결과를 알리거나 확인을 받을 때, <b>얼마나 강하게</b> 사용자를 멈춰 세울까?",
+  tags:"알림 경고 삭제 확인 dialog snackbar undo 실행취소",
+  opts:[
+    {n:"알럿", en:"Alert", when:"꼭 읽어야 하는 오류·경고", good:["확실히 읽힘"], bad:["자주 뜨면 습관적으로 닫음","작업 흐름을 끊음"],
+     demo(s){ const d=D(s,`<button class="b p">파일 올리기</button><span class="mut">잘못된 형식 파일을 올린 상황</span>`,"c");
+       $("button",d).onclick=()=>modal(s,"올릴 수 없는 파일","xlsx 파일만 올릴 수 있습니다. (선택한 파일: 사진.jpg)",[{t:"확인",k:"p"}]); }},
+    {n:"컨펌", en:"Confirm", when:"되돌릴 수 없는 행동 직전", good:["실수를 막음","결과를 미리 설명"], bad:["남발하면 생각 없이 '확인'"],
+     demo(s){ const d=D(s,`<ul class="lst"></ul>`,"np"); let items=SITES.slice(0,4);
+       const draw=()=>{ $("ul",d).innerHTML=items.map(n=>`<li><span class="f">${n}</span><button class="ic" data-n="${n}">${ICON.trash}</button></li>`).join("")||`<li class="mut">모두 삭제됨</li>`;
+         $$("button",d).forEach(b=>b.onclick=()=>modal(s,`'${b.dataset.n}'을 삭제할까요?`,"삭제하면 되돌릴 수 없습니다.",[{t:"취소"},{t:"삭제",k:"d",fn:()=>{items=items.filter(x=>x!==b.dataset.n);draw();}}])); };
+       draw(); }},
+    {n:"토스트", en:"Toast", when:"가벼운 성공 소식", good:["흐름을 안 끊음","저절로 사라짐"], bad:["놓치기 쉬움 → 중요한 정보엔 부적합"],
+     demo(s){ const d=D(s,`<button class="b p">저장</button><span class="mut">눌러 보세요. 2초 뒤 사라집니다.</span>`,"c");
+       $("button",d).onclick=()=>toast(s,"✓ 저장되었습니다"); }},
+    {n:"스낵바 + 실행취소", en:"Snackbar / Undo", when:"되돌릴 수 있는 삭제·이동", good:["확인창 없이 빠름","실수해도 복구"], bad:["실제로 되돌리는 기능을 만들어야 함"],
+     demo(s){ const d=D(s,`<ul class="lst"></ul>`,"np"); let items=SITES.slice(0,4);
+       const draw=()=>{ $("ul",d).innerHTML=items.map(n=>`<li><span class="f">${n}</span><button class="ic" data-n="${n}">${ICON.trash}</button></li>`).join("")||`<li class="mut">모두 삭제됨</li>`;
+         $$("button",d).forEach(b=>b.onclick=()=>{ const n=b.dataset.n, i=items.indexOf(n), bak=[...items]; items.splice(i,1); draw(); toast(s,`'${n}' 삭제됨`,()=>{items=bak;draw();}); }); };
+       draw(); }},
+  ],
+  rule:["되돌릴 수 <b>없다</b> → 컨펌","되돌릴 수 <b>있다</b> → 바로 실행 + 스낵바(실행취소)","단순 성공 → 토스트","읽지 않으면 큰일 나는 오류 → 알럿 (또는 화면 안 인라인 메시지)"],
+  trap:"모든 저장·삭제에 알럿/컨펌을 띄우는 것. 사용자가 읽지 않고 '확인'을 누르는 습관이 생겨, 정말 중요한 경고도 무시하게 됩니다.",
+  mine:"원본 파일 덮어쓰기·전체 삭제 → 컨펌, 목록에서 한 줄 지우기 → 실행취소 스낵바, 엑셀 저장 완료 → 토스트.",
+  rel:["overlay","danger","saveMode"]
+});
+
+G.push({
+  id:"overlay", cat:"fb", title:"모달 · 바텀시트 · 사이드 패널 · 인라인 펼침",
+  q:"추가 내용(상세 정보, 편집 폼)을 <b>어디에 띄울까?</b>",
+  tags:"팝업 dialog drawer sheet 상세보기 편집창 레이어",
+  opts:[
+    {n:"모달", en:"Modal dialog", when:"짧고, 지금 꼭 끝내야 하는 일", good:["집중시킴"], bad:["뒤 화면을 볼 수 없음","내용이 길면 답답"],
+     demo(s){ const d=D(s,`<button class="b p">지점 정보 편집</button>`,"c");
+       $("button",d).onclick=()=>modal(s,"지점 정보 편집",`<input class="in" value="한탄강 1지점">`,[{t:"취소"},{t:"저장",k:"p",fn:()=>toast(s,"저장됨")}]); }},
+    {n:"바텀시트", en:"Bottom sheet", when:"휴대폰에서 고르기·간단한 옵션", good:["엄지가 닿기 쉬움","뒤 화면 일부 보임"], bad:["PC 넓은 화면에선 어색"],
+     demo(s){ const d=D(s,`<button class="b p">공유하기</button>`,"c");
+       $("button",d).onclick=()=>{ const o=overlay(s,"sht",`<div class="grip"></div><b>공유 방법</b><div class="col mt"><button class="b o w">링크 복사</button><button class="b o w">엑셀로 저장</button><button class="b o w">인쇄</button></div>`); $$("button",o.p).forEach(b=>b.onclick=()=>{o.close();toast(s,b.textContent+" 선택");}); }; }},
+    {n:"사이드 패널", en:"Side panel / Drawer", when:"목록을 보면서 상세를 함께 볼 때 (PC)", good:["목록 맥락 유지","긴 내용 가능"], bad:["좁은 화면에선 거의 전체를 덮음"],
+     demo(s){ const d=D(s,`<ul class="lst">${SITES.slice(0,5).map(n=>`<li style="cursor:pointer"><span class="f">${n}</span>›</li>`).join("")}</ul>`,"np");
+       $$("li",d).forEach(li=>li.onclick=()=>{ const o=overlay(s,"side",`<b>${li.textContent.replace("›","")}</b><p class="mut">BOD 1.8 mg/L<br>pH 7.4<br>최근 채수 2026-03-17</p><button class="b w">닫기</button>`); $("button",o.p).onclick=o.close; }); }},
+    {n:"인라인 펼침", en:"Inline expand", when:"짧은 상세를 그 자리에서", good:["화면 전환 없음","여러 개 동시에 볼 수 있음"], bad:["내용이 길면 목록이 밀려 위치를 잃음"],
+     demo(s){ const d=D(s,`<ul class="lst">${SITES.slice(0,5).map(n=>`<li style="cursor:pointer;flex-wrap:wrap"><span class="f">${n}</span>⌄<div class="mut" style="width:100%;display:none">BOD 1.8 · pH 7.4 · 2026-03-17</div></li>`).join("")}</ul>`,"np");
+       $$("li",d).forEach(li=>li.onclick=()=>{ const x=$("div",li); x.style.display=x.style.display==="none"?"block":"none"; }); }},
+  ],
+  rule:["사용자가 <b>꼭 지금</b> 답해야 함 → 모달","휴대폰에서 고르기 → 바텀시트","PC에서 목록 + 상세 → 사이드 패널","2~3줄 짜리 상세 → 인라인 펼침","길고 독립적인 내용 → 아예 <b>새 화면(페이지)</b>"],
+  trap:"모달 위에 또 모달 띄우기. 닫기 버튼(✕)·Esc·바깥 클릭 중 하나도 안 되는 모달.",
+  rel:["notice","accordion","listView"]
+});
+
+G.push({
+  id:"loading", cat:"fb", title:"스피너 · 스켈레톤 · 진행바",
+  q:"기다리는 동안 <b>무엇을 보여 줄까?</b>",
+  tags:"로딩 대기 loading progress 처리중 skeleton",
+  opts:[
+    {n:"스피너", en:"Spinner", when:"1~3초, 끝을 모르는 짧은 대기", good:["간단","공간 적음"], bad:["오래 돌면 '멈췄나?' 불안"],
+     demo(s){ const d=D(s,`<button class="b p">불러오기</button><div id="o"></div>`,"c");
+       $("button",d).onclick=()=>{ $("#o",d).innerHTML=`<span class="spin"></span>`; setTimeout(()=>$("#o",d).innerHTML=`<span class="tag ok">완료</span>`,1800); }; }},
+    {n:"스켈레톤", en:"Skeleton screen", when:"화면 모양을 아는 목록·카드 로딩", good:["더 빨라 보임","레이아웃이 안 튐"], bad:["실제 모양과 다르면 오히려 어색"],
+     demo(s){ const d=D(s,`<button class="b p s">불러오기</button><div id="o" class="mt"></div>`);
+       const sk=`<div class="row" style="margin:10px 0"><div class="skl" style="width:36px;height:36px;border-radius:50%"></div><div style="flex:1"><div class="skl" style="height:10px;width:70%"></div><div class="skl" style="height:10px;width:40%;margin-top:6px"></div></div></div>`;
+       $("button",d).onclick=()=>{ $("#o",d).innerHTML=sk.repeat(3); setTimeout(()=>$("#o",d).innerHTML=SITES.slice(0,3).map(n=>`<div class="row" style="margin:10px 0"><div style="width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center">💧</div><div><b>${n}</b><div class="mut">BOD 1.8 mg/L</div></div></div>`).join(""),1800); }; }},
+    {n:"진행바 (+숫자)", en:"Progress bar", when:"3초 넘는, 양을 아는 작업 (파일 변환 등)", good:["남은 양을 알려 안심"], bad:["양을 모르면 거짓 진행이 됨"],
+     demo(s){ const d=D(s,`<button class="b p">40개 파일 변환</button><div class="pb"><i></i></div><span class="mut" id="t">대기</span>`,"c");
+       $("button",d).onclick=e=>{ e.target.disabled=true; let n=0; const tm=setInterval(()=>{ n++; $("i",d).style.width=(n/40*100)+"%"; $("#t",d).textContent=`${n} / 40 처리 · 약 ${Math.ceil((40-n)/10)}초 남음`; if(n>=40){clearInterval(tm);$("#t",d).textContent="✓ 40개 완료";e.target.disabled=false;} },70); }; }},
+  ],
+  rule:["1초 미만 → 아무것도 안 보여도 됨","1~3초 → 스피너","화면 모양을 앎 → 스켈레톤","3초 이상 + 양을 앎 → 진행바 + '12/40' 숫자 + 남은 시간","10초 이상 → 진행바 + <b>취소 버튼</b>"],
+  trap:"오래 걸리는 일괄 처리에 스피너만 돌리는 것. 사용자는 멈춘 줄 알고 창을 닫습니다.",
+  mine:"Python 일괄 변환·HTML 파일 정리 도구는 '처리 12/40건 · 실패 1건' 진행바가 기본.",
+  rel:["progress","optimistic"]
+});
+
+G.push({
+  id:"status", cat:"fb", title:"페이지 배너 · 인라인 메시지 · 배지",
+  q:"상태나 주의사항을 <b>얼마나 넓은 범위</b>로 알릴까?",
+  tags:"공지 경고 메시지 알림 badge banner 숫자",
+  opts:[
+    {n:"페이지 배너", en:"Banner", when:"화면 전체에 해당하는 공지·경고", good:["눈에 잘 띔","닫을 수 있음"], bad:["자주 쓰면 '배너 무시' 현상"],
+     demo(s){ const d=D(s,`<div id="bn" class="row" style="background:var(--warn-soft);padding:9px 10px;border-radius:8px;font-size:13px">${ICON.warn}<span class="f">3월 측정 자료 마감: 3/31 (D-5)</span><button class="ic" id="x">✕</button></div><div class="mut mt">아래 본문…</div><div class="skl mt" style="height:60px;animation:none"></div>`);
+       $("#x",d).onclick=()=>$("#bn",d).remove(); }},
+    {n:"인라인 메시지", en:"Inline message", when:"특정 칸·영역에만 해당하는 내용", good:["문제 위치가 분명"], bad:["화면 밖이면 못 봄"],
+     demo(s){ D(s,`<label class="lb">채수일</label><input class="in bad" value="2026/3/17"><div class="hp bad">⚠ 2026-03-17 형식으로 입력하세요</div><label class="lb mt">수온 (℃)</label><input class="in good" value="13.2"><div class="hp" style="color:var(--ok)">✓ 확인</div>`); }},
+    {n:"배지", en:"Badge", when:"새 항목 수·미처리 건수", good:["작은 공간에 개수 표시"], bad:["숫자가 계속 쌓이면 무감각"],
+     demo(s){ const d=D(s,`<div class="row" style="gap:22px"><button class="b o" style="position:relative">📥 결재<span class="bdg" style="position:absolute;top:-7px;right:-7px">3</span></button><button class="b o" style="position:relative">🔔<span class="dot" style="position:absolute;top:4px;right:5px;background:var(--danger)"></span></button></div><span class="mut">숫자 배지 · 점 배지(개수 몰라도 됨)</span>`,"c");
+       $("button",d).onclick=e=>{ const b=$(".bdg",d); if(b) b.remove(); toast(s,"결재함 열림 · 배지 사라짐"); }; }},
+  ],
+  rule:["화면 전체 관련 → 배너 (닫기 가능)","특정 칸 관련 → 인라인 메시지 (그 칸 바로 아래)","개수 → 배지, 있음/없음만 → 점","급한 정도: 빨강=오류, 노랑=주의, 파랑=안내, 초록=성공"],
+  rel:["notice","colorOnly","errorMsg"]
+});
+
+G.push({
+  id:"empty", cat:"fb", title:"빈 화면: 그냥 비우기 · 안내 + 행동",
+  q:"아직 데이터가 없을 때(첫 사용, 검색 결과 0건) <b>무엇을 보여 줄까?</b>",
+  tags:"empty state 첫화면 결과없음 0건",
+  opts:[
+    {n:"그냥 비움", en:"Blank", when:"(거의 없음)", good:["만들기 쉬움"], bad:["고장 난 건지, 데이터가 없는 건지 모름"],
+     demo(s){ D(s,`<div class="mini-app"><div class="mini-bar">시료 목록</div><div class="mini-body"></div></div>`,"np"); }},
+    {n:"안내 + 행동 버튼", en:"Empty state", when:"첫 사용, 결과 0건, 필터로 다 숨겨짐", good:["다음에 뭘 할지 알려줌","첫인상이 좋음"], bad:["상황별 문구를 따로 써야 함"],
+     demo(s){ const d=D(s,`<div class="mini-app"><div class="mini-bar">시료 목록</div><div class="mini-body"><div class="d c"><div style="font-size:34px">🧪</div><b>아직 등록한 시료가 없어요</b><span class="mut">엑셀 파일을 불러오거나 직접 추가하세요.</span><div class="row"><button class="b p s">엑셀 불러오기</button><button class="b o s">직접 추가</button></div></div></div></div>`,"np");
+       $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent)); }},
+    {n:"검색 결과 0건", en:"No results", when:"검색·필터 결과가 없을 때", good:["검색어 확인·필터 해제를 바로 제안"], bad:[],
+     demo(s){ const d=D(s,`<input class="in" value="한탄깡"><div class="d c" style="top:50px"><b>'한탄깡' 결과 0건</b><span class="mut">혹시 <a href="#" id="sg">한탄강</a>을 찾으세요?<br>필터 2개가 켜져 있어요.</span><button class="b o s" id="cl">필터 모두 해제</button></div>`);
+       $("#sg",d).onclick=e=>{e.preventDefault();$("input",d).value="한탄강";toast(s,"한탄강 8건");}; $("#cl",d).onclick=()=>toast(s,"필터 해제됨"); }},
+  ],
+  rule:["빈 화면에는 항상 ① 왜 비었는지 ② 다음 행동 버튼","검색 0건 → 오타 제안·필터 해제 버튼","오류로 못 불러온 것과 진짜 0건을 <b>다르게</b> 표시"],
+  rel:["status","search"]
+});
+
+G.push({
+  id:"help", cat:"fb", title:"툴팁 · 팝오버 · 상시 도움말",
+  q:"용어나 기능 설명을 <b>숨겨 둘까, 늘 보여 줄까?</b>",
+  tags:"tooltip popover 설명 도움말 물음표 hint",
+  opts:[
+    {n:"툴팁", en:"Tooltip", when:"아이콘 버튼의 이름 한두 단어", good:["화면이 깔끔"], bad:["휴대폰엔 마우스 올리기가 없음","긴 설명 불가"],
+     demo(s){ const d=D(s,`<div class="row" style="gap:6px">${["copy","dl","share","trash"].map((k,i)=>`<button class="ic" data-t="${["복사","내려받기","공유","삭제"][i]}">${ICON[k]}</button>`).join("")}</div><span class="mut">아이콘 위에 마우스를 올려 보세요</span>`,"c");
+       $$("[data-t]",d).forEach(b=>{ b.onmouseenter=b.onfocus=()=>{ const t=document.createElement("div"); t.className="tip"; t.textContent=b.dataset.t; const r=b.getBoundingClientRect(), sr=s.getBoundingClientRect(); t.style.left=(r.left-sr.left)+"px"; t.style.top=(r.top-sr.top-28)+"px"; s.appendChild(t); b._t=t; }; b.onmouseleave=b.onblur=()=>b._t&&b._t.remove(); }); }},
+    {n:"팝오버", en:"Popover", when:"용어 풀이·짧은 도움말 (클릭해서 열기)", good:["휴대폰에서도 됨","몇 줄 설명 가능"], bad:["사람들이 ⓘ를 잘 안 누름"],
+     demo(s){ const d=D(s,`<div class="row"><b>BOD</b><button class="ic" id="i">${ICON.info}</button></div><div class="mut">ⓘ를 눌러 보세요</div>`);
+       $("#i",d).onclick=e=>{ e.stopPropagation(); const old=$(".pop",s); if(old) return old.remove(); const p=document.createElement("div"); p.className="pop"; p.style.left="14px"; p.style.top="50px"; p.innerHTML=`<b>BOD (생물화학적 산소요구량)</b><br>미생물이 물속 유기물을 분해할 때 쓰는 산소량. 높을수록 오염. <button class="b s mt">닫기</button>`; s.appendChild(p); $("button",p).onclick=()=>p.remove(); }; }},
+    {n:"상시 도움말", en:"Helper text", when:"틀리기 쉬운 입력 형식·단위", good:["누구나 바로 봄","실수 예방"], bad:["많으면 화면이 복잡"],
+     demo(s){ D(s,`<label class="lb">BOD (mg/L)</label><input class="in" placeholder="1.8"><div class="hp">미생물이 쓰는 산소량. 소수점 1자리까지</div><label class="lb mt">채수일</label><input class="in" placeholder="2026-03-17"><div class="hp">연-월-일</div>`); }},
+  ],
+  rule:["모르면 <b>실수하는</b> 정보 → 상시 도움말","아이콘 버튼 이름 → 툴팁 (+ 가능하면 글자 라벨)","궁금한 사람만 볼 설명 → 팝오버","중요한 설명을 툴팁에만 넣지 않기 (휴대폰·키보드 사용자가 못 봄)"],
+  rel:["label","iconLabel"]
+});
+
+G.push({
+  id:"optimistic", cat:"fb", title:"낙관적 반영 · 저장 확인 후 반영",
+  q:"버튼을 누르면 <b>결과를 바로 보여 줄까, 서버(저장) 완료를 기다릴까?</b>",
+  tags:"optimistic ui 좋아요 즉시 반영 서버 응답",
+  opts:[
+    {n:"낙관적 반영", en:"Optimistic UI", when:"거의 실패하지 않는 가벼운 행동 (좋아요, 체크)", good:["즉각적, 빠르게 느껴짐"], bad:["실패 시 되돌리고 알려야 함"],
+     demo(s){ const d=D(s,`<button class="b o" id="l">♡ 확인함</button><label class="row mut"><input type="checkbox" id="f"> 다음 저장 실패시키기</label>`,"c"); let on=false;
+       $("#l",d).onclick=e=>{ on=!on; e.target.textContent=(on?"♥":"♡")+" 확인함"; const fail=$("#f",d).checked; setTimeout(()=>{ if(fail){ on=!on; e.target.textContent=(on?"♥":"♡")+" 확인함"; toast(s,"저장 실패 — 원래대로 돌렸어요"); } },900); }; }},
+    {n:"저장 후 반영", en:"Pessimistic", when:"돈·결재·제출처럼 실패하면 곤란한 행동", good:["화면과 실제가 항상 일치"], bad:["느리게 느껴짐"],
+     demo(s){ const d=D(s,`<button class="b p" id="l">결재 올리기</button><span class="mut" id="t"></span>`,"c");
+       $("#l",d).onclick=e=>{ e.target.disabled=true; e.target.innerHTML=`<span class="spin" style="width:14px;height:14px;border-width:2px;vertical-align:-2px"></span> 전송 중…`; setTimeout(()=>{ e.target.textContent="✓ 결재 올림"; $("#t",d).textContent="서버 저장 확인 후 표시"; },1200); }; }},
+  ],
+  rule:["실패 확률 낮고 가벼움 → 낙관적","실패하면 큰일·되돌리기 어려움 → 저장 후 반영","저장 후 반영할 땐 버튼을 잠그고(중복 클릭 방지) '전송 중' 표시"],
+  trap:"저장 후 반영인데 버튼을 안 잠가서 사용자가 여러 번 눌러 중복 제출.",
+  rel:["loading","saveMode"]
+});
+
+G.push({
+  id:"saveMode", cat:"fb", title:"자동 저장 · 저장 버튼",
+  q:"입력한 내용을 <b>언제</b> 저장할까?",
+  tags:"autosave 저장 설정 즉시적용 draft",
+  opts:[
+    {n:"자동 저장", en:"Autosave", when:"메모·문서·설정처럼 계속 고치는 내용", good:["잃어버릴 걱정 없음"], bad:["'저장됐나?' 불안 → 상태 표시 필수","실수도 바로 저장됨"],
+     demo(s){ const d=D(s,`<textarea class="in" style="height:110px">현장 메모: </textarea><div class="mut mt" id="st">모든 변경 저장됨</div>`); let tm;
+       $("textarea",d).oninput=()=>{ $("#st",d).textContent="입력 중…"; clearTimeout(tm); tm=setTimeout(()=>{ const t=new Date(); $("#st",d).textContent=`✓ 저장됨 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`; },700); }; }},
+    {n:"저장 버튼", en:"Explicit save", when:"여러 칸을 다 채운 뒤 한꺼번에 확정하는 폼", good:["확정 시점이 분명","취소 가능"], bad:["저장 안 하고 나가면 날아감 → 경고 필요"],
+     demo(s){ const d=D(s,`<label class="lb">지점명</label><input class="in" value="한탄강 1지점"><label class="lb mt">담당자</label><input class="in" value="홍길동"><div class="row mt"><span class="mut f" id="st"></span><button class="b o s" id="c">취소</button><button class="b p s" id="sv" disabled>저장</button></div>`);
+       $$("input",d).forEach(i=>i.oninput=()=>{ $("#sv",d).disabled=false; $("#st",d).textContent="● 저장 안 된 변경"; });
+       $("#sv",d).onclick=e=>{ e.target.disabled=true; $("#st",d).textContent=""; toast(s,"저장됨"); }; $("#c",d).onclick=()=>{ $("#sv",d).disabled=true; $("#st",d).textContent=""; }; }},
+    {n:"즉시 적용 스위치", en:"Instant toggle", when:"켜고 끄는 설정 하나", good:["가장 빠름"], bad:["되돌리기 어려운 설정엔 부적합"],
+     demo(s){ const d=D(s,`${["다크 모드","소리 알림","자동 백업"].map(n=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef0f3"><span>${n}</span><button class="tg"></button></div>`).join("")}`);
+       $$(".tg",d).forEach(t=>t.onclick=()=>{ t.classList.toggle("on"); toast(s,"바로 적용됨"); }); }},
+  ],
+  rule:["계속 고치는 글·메모 → 자동 저장 + '저장됨 3:42' 표시","여러 칸을 묶어 확정 → 저장 버튼 + 저장 안 된 변경 표시 + 나갈 때 경고","스위치 하나 → 즉시 적용 (저장 버튼 함께 두지 않기)"],
+  trap:"스위치(토글)를 쓰면서 아래에 저장 버튼도 두는 것. 사용자는 스위치만 바꾸고 나갑니다.",
+  rel:["checkToggle","optimistic"]
+});
+
+G.push({
+  id:"errorMsg", cat:"fb", title:"오류 메시지: 기계 말 · 사람 말",
+  q:"문제가 생겼을 때 <b>어떤 말로</b> 알릴까?",
+  tags:"에러 오류 문구 ux writing 실패",
+  opts:[
+    {n:"기계 말", en:"Technical", when:"(개발자용 로그에만)", good:["개발자가 원인 찾기 쉬움"], bad:["사용자는 뭘 해야 할지 모름"],
+     demo(s){ D(s,`<div class="crd" style="border-color:var(--danger)"><b style="color:var(--danger)">Error</b><div style="font-family:monospace;font-size:12px;margin-top:6px">UnicodeDecodeError: 'cp949' codec can't decode byte 0xed in position 12</div></div>`); }},
+    {n:"사람 말 + 해결 방법", en:"Human + fix", when:"모든 사용자용 오류", good:["① 무슨 일 ② 왜 ③ 어떻게 고치나"], bad:["상황별로 문구를 써야 함"],
+     demo(s){ const d=D(s,`<div class="crd" style="border-color:var(--danger)"><b style="color:var(--danger)">파일을 읽지 못했어요</b><p class="mut" style="margin:6px 0">'3월측정.csv'의 글자 인코딩이 달라 한글이 깨집니다.</p><div class="row"><button class="b p s">UTF-8로 다시 읽기</button><button class="b t s">자세히</button></div></div>`);
+       $(".b.t",d).onclick=e=>{ e.target.outerHTML=`<div class="mut" style="font-family:monospace;font-size:11px">UnicodeDecodeError: cp949 / pos 12</div>`; }; $(".b.p",d).onclick=()=>toast(s,"✓ 다시 읽음 (152행)"); }},
+  ],
+  rule:["오류 문구 = <b>무엇이</b> 안 됐나 + <b>왜</b> + <b>어떻게</b> 하면 되나","사용자 탓하지 않기 ('잘못 입력했습니다' → '형식이 달라요')","기술 정보는 '자세히' 안에 숨겨 두면 문의할 때 유용","가능하면 고치는 버튼을 바로 제공"],
+  mine:"Python 도구의 콘솔 오류도 try/except로 잡아 '어느 파일, 몇 번째 줄, 어떻게 하면 되는지'를 한국어로 출력하세요.",
+  rel:["status","validate"]
+});
+
+G.push({
+  id:"copyFb", cat:"fb", title:"복사 버튼 피드백: 무반응 · 아이콘 변화 · 토스트",
+  q:"작은 행동(복사 등)이 <b>성공했다는 걸</b> 어떻게 알릴까?",
+  tags:"마이크로인터랙션 복사 클립보드 피드백 feedback",
+  opts:[
+    {n:"무반응", en:"None", when:"(쓰지 말 것)", good:[], bad:["됐는지 몰라 여러 번 누름"],
+     demo(s){ D(s,`<div class="row crd"><code class="f">TMS-2026-0317</code><button class="ic">${ICON.copy}</button></div><span class="mut">눌러도 아무 일 없음</span>`,"c"); }},
+    {n:"아이콘·글자 변화", en:"Inline change", when:"버튼 자체가 눈앞에 있을 때", good:["시선 이동 없음","방해 없음"], bad:[],
+     demo(s){ const d=D(s,`<div class="row crd"><code class="f">TMS-2026-0317</code><button class="b o s" id="c">${ICON.copy} 복사</button></div>`,"c");
+       $("#c",d).onclick=e=>{ const b=e.currentTarget; b.innerHTML=`${ICON.check} 복사됨`; b.style.color="var(--ok)"; setTimeout(()=>{b.innerHTML=`${ICON.copy} 복사`;b.style.color="";},1500); }; }},
+    {n:"토스트", en:"Toast", when:"버튼이 작거나 결과가 다른 곳에 생길 때", good:["확실히 보임"], bad:["작은 일에 쓰면 과함"],
+     demo(s){ const d=D(s,`<div class="row crd"><code class="f">TMS-2026-0317</code><button class="ic">${ICON.copy}</button></div>`,"c");
+       $("button",d).onclick=()=>toast(s,"클립보드에 복사됨"); }},
+  ],
+  rule:["모든 행동에는 반드시 반응이 있어야 한다","작은 행동 → 그 자리 변화(아이콘·색)","결과가 다른 곳에 생김 → 토스트","반응은 0.1초 안에 시작"],
+  rel:["notice","motion"]
+});
+
+/* ---- data_in.js ---- */
+/* ===================== 입력·선택 ===================== */
+G.push({
+  id:"label", cat:"in", title:"플레이스홀더 · 상단 라벨 · 플로팅 라벨 · 왼쪽 라벨",
+  q:"입력칸의 이름을 <b>어디에</b> 쓸까?",
+  tags:"placeholder label 입력칸 폼 form 라벨",
+  opts:[
+    {n:"플레이스홀더만", en:"Placeholder only", when:"검색창처럼 뜻이 뻔한 칸 1개", good:["깔끔"], bad:["입력하면 사라져 무슨 칸인지 잊음","흐려서 잘 안 보임"],
+     demo(s){ D(s,`<div class="col"><input class="in" placeholder="시료명"><input class="in" placeholder="채수일 (예: 2026-03-17)"><input class="in" placeholder="수온 (℃)"></div><span class="mut mt" style="display:block">칸에 입력해 보면 안내가 사라집니다</span>`); }},
+    {n:"상단 라벨", en:"Top label", when:"거의 모든 폼 (기본값)", good:["항상 보임","읽는 순서 자연스러움","화면낭독기 호환"], bad:["세로 공간을 더 씀"],
+     demo(s){ D(s,`<label class="lb">시료명</label><input class="in"><label class="lb mt">채수일</label><input class="in" placeholder="2026-03-17"><label class="lb mt">수온 (℃)</label><input class="in">`); }},
+    {n:"플로팅 라벨", en:"Floating label", when:"공간이 좁은데 라벨은 남기고 싶을 때", good:["공간 절약 + 라벨 유지"], bad:["글자가 작아짐","만들기 조금 복잡"],
+     demo(s){ const d=D(s,["시료명","채수일","수온 (℃)"].map(n=>`<div class="fl" style="position:relative;margin-bottom:10px"><input class="in" style="padding:16px 10px 4px"><span style="position:absolute;left:11px;top:11px;color:var(--gray);transition:.15s;pointer-events:none">${n}</span></div>`).join(""));
+       $$(".fl",d).forEach(f=>{ const i=$("input",f), l=$("span",f); const up=()=>{ const u=document.activeElement===i||i.value; l.style.top=u?"3px":"11px"; l.style.fontSize=u?"11px":"14px"; l.style.color=u?"var(--accent)":"var(--gray)"; }; i.onfocus=i.onblur=i.oninput=up; }); }},
+    {n:"왼쪽 라벨", en:"Left label", when:"PC 넓은 화면, 항목이 많은 설정·관리 화면", good:["세로 공간 절약","표처럼 훑기 쉬움"], bad:["좁은 화면에서 깨짐","라벨과 칸 사이 시선 이동"],
+     demo(s){ D(s,["시료명","채수일","수온 (℃)","채수자"].map(n=>`<div class="row" style="margin-bottom:8px"><span style="width:70px;font-size:13px;text-align:right;flex:none">${n}</span><input class="in"></div>`).join("")); }},
+  ],
+  rule:["기본은 <b>상단 라벨</b>","플레이스홀더는 라벨 대신이 아니라 <b>예시 값</b> 보여주기용","관리자용 PC 화면에 항목이 많으면 왼쪽 라벨","필수 칸이 많으면 '(선택)'을 선택 칸에 표시하는 쪽이 덜 복잡"],
+  trap:"플레이스홀더만 쓰고 형식 안내까지 넣는 것. 입력을 시작하는 순간 형식 안내가 사라집니다.",
+  rel:["help","validate","required"]
+});
+
+G.push({
+  id:"checkToggle", cat:"in", title:"체크박스 · 토글 스위치",
+  q:"켜고/끄는 선택을 <b>어떤 모양</b>으로 줄까?",
+  tags:"checkbox switch toggle 켜기 끄기 동의",
+  opts:[
+    {n:"체크박스", en:"Checkbox", when:"폼 안에서 고르고, 나중에 '저장/제출'로 확정", good:["여러 개 동시 선택","동의 항목에 적합"], bad:["즉시 적용인지 헷갈릴 수 있음"],
+     demo(s){ const d=D(s,`<b>분석 항목</b>${["pH","BOD","COD","SS"].map((n,i)=>`<label class="row" style="padding:5px 0"><input type="checkbox" ${i<2?"checked":""}> ${n}</label>`).join("")}<button class="b p s mt">저장</button>`);
+       $("button",d).onclick=()=>toast(s,"저장: "+$$("input:checked",d).map(i=>i.parentElement.textContent.trim()).join(", ")); }},
+    {n:"토글 스위치", en:"Toggle switch", when:"누르는 즉시 적용되는 설정", good:["상태가 한눈에","즉시 반영"], bad:["폼 안에서 쓰면 저장해야 하는지 헷갈림"],
+     demo(s){ const d=D(s,`${["자동 백업","알림 소리","오프라인 모드"].map((n,i)=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef0f3"><span>${n}</span><button class="tg ${i===0?"on":""}" aria-pressed="${i===0}"></button></div>`).join("")}`);
+       $$(".tg",d).forEach(t=>t.onclick=()=>{ t.classList.toggle("on"); t.setAttribute("aria-pressed",t.classList.contains("on")); toast(s,(t.classList.contains("on")?"켜짐":"꺼짐")+" (바로 적용)"); }); }},
+  ],
+  rule:["<b>즉시 적용</b> → 토글","<b>저장 버튼과 함께</b> → 체크박스","여러 개 중 고르기, 약관 동의 → 체크박스","토글 라벨은 상태가 아닌 <b>기능 이름</b>으로 ('켜짐' ✕, '자동 백업' ○)"],
+  rel:["saveMode","choice"]
+});
+
+G.push({
+  id:"choice", cat:"in", title:"라디오 · 드롭다운 · 세그먼트 · 선택 칩",
+  q:"여러 개 중 <b>하나</b>를 고르게 할 때 어떤 모양이 좋을까?",
+  tags:"radio select dropdown segmented chip 단일선택",
+  opts:[
+    {n:"라디오 버튼", en:"Radio", when:"2~6개, 선택지를 모두 보여 줘야 할 때", good:["선택지가 한눈에","클릭 1번"], bad:["많으면 공간 차지"],
+     demo(s){ D(s,`<b>시료 종류</b>${["수질","대기","토양","폐기물"].map((n,i)=>`<label class="row" style="padding:5px 0"><input type="radio" name="r${Math.random()}" ${i?"":"checked"}> ${n}</label>`).join("")}`.replace(/name="r[^"]+"/g,'name="rr"')); }},
+    {n:"드롭다운", en:"Select", when:"7개 이상, 공간이 좁을 때", good:["공간 적음","익숙함"], bad:["클릭 2번","선택지가 숨어 있음"],
+     demo(s){ D(s,`<label class="lb">측정 지점</label><select class="in">${SITES.map(n=>`<option>${n}</option>`).join("")}</select><span class="mut mt" style="display:block">PC에선 포커스 후 글자 키로 빠르게 이동</span>`); }},
+    {n:"세그먼트", en:"Segmented control", when:"2~4개, 보기 방식 전환 (일/주/월)", good:["작고 빠름","전환 느낌이 분명"], bad:["글자가 길면 안 맞음"],
+     demo(s){ const d=D(s,`<div class="seg"><button class="on">일</button><button>주</button><button>월</button><button>연</button></div><div class="mut" id="t">일별 그래프 표시 중</div>`,"c");
+       $$(".seg button",d).forEach(b=>b.onclick=()=>{ $$(".seg button",d).forEach(x=>x.classList.toggle("on",x===b)); $("#t",d).textContent=b.textContent+"별 그래프 표시 중"; }); }},
+    {n:"선택 칩", en:"Choice chips", when:"필터·태그처럼 가볍게 고르는 것", good:["터치 영역 큼","줄바꿈되어 많아도 OK"], bad:["라디오보다 '하나만'이라는 신호가 약함"],
+     demo(s){ const d=D(s,`<b>기간</b><div class="row mt" style="flex-wrap:wrap">${["오늘","어제","최근 7일","이번 달","지난달","올해"].map((n,i)=>`<button class="chip ${i===2?"on":""}">${n}</button>`).join("")}</div>`);
+       $$(".chip",d).forEach(c=>c.onclick=()=>$$(".chip",d).forEach(x=>x.classList.toggle("on",x===c))); }},
+  ],
+  rule:["2~6개 + 중요한 선택 → 라디오","7개 이상 → 드롭다운 (20개 이상은 검색형)","보기 전환(표/카드, 일/주/월) → 세그먼트","필터 → 칩","2개(예/아니오)뿐이면 → 토글 또는 라디오 2개"],
+  rel:["picker","multi","checkToggle"]
+});
+
+G.push({
+  id:"picker", cat:"in", title:"긴 드롭다운 · 휠 피커 · 검색 콤보박스",
+  q:"선택지가 <b>아주 많을 때</b>(수십~수백 개) 어떻게 고르게 할까?",
+  tags:"autocomplete combobox 자동완성 검색 선택 wheel picker",
+  opts:[
+    {n:"긴 드롭다운", en:"Long select", when:"(20개 넘으면 비추천)", good:["만들기 쉬움"], bad:["스크롤 지옥"],
+     demo(s){ const arr=[]; ["포천","연천","동두천","양주","철원","파주"].forEach(a=>{for(let i=1;i<=8;i++)arr.push(`${a} ${i}지점`);}); D(s,`<label class="lb">측정 지점 (48개)</label><select class="in">${arr.map(n=>`<option>${n}</option>`).join("")}</select>`); }},
+    {n:"휠 피커", en:"Wheel picker", when:"휴대폰 + 순서 있는 값 (시간·연도)", good:["손가락으로 굴리기 편함"], bad:["PC에서 불편","먼 값은 오래 굴려야"],
+     demo(s){ const d=D(s,`<div style="position:relative;height:150px;width:120px;margin:0 auto"><div style="position:absolute;left:0;right:0;top:57px;height:36px;background:var(--accent-soft);border-radius:8px"></div><div class="wh" style="position:relative;height:150px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none"><div style="height:57px"></div>${Array.from({length:24},(_,i)=>`<div style="height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:17px">${String(i).padStart(2,"0")}:00</div>`).join("")}<div style="height:57px"></div></div></div><div class="mut" style="text-align:center">마우스 휠로 굴려 보세요</div>`); }},
+    {n:"검색 콤보박스", en:"Combobox / Autocomplete", when:"선택지 수십 개 이상, 이름을 아는 경우", good:["몇 글자로 바로 찾음","키보드 친화"], bad:["무엇이 있는지 훑어보기는 어려움"],
+     demo(s){ const arr=[]; ["포천","연천","동두천","양주","철원","파주"].forEach(a=>{for(let i=1;i<=8;i++)arr.push(`${a} ${i}지점`);});
+       const d=D(s,`<label class="lb">측정 지점 (48개)</label><input class="in" placeholder="예: 연천 3"><ul class="lst" style="border:1px solid #e1e4ea;border-radius:8px;margin-top:4px;max-height:130px;overflow:auto;display:none"></ul>`);
+       const inp=$("input",d), ul=$("ul",d);
+       inp.oninput=()=>{ const q=inp.value.replace(/\s/g,""); const r=arr.filter(x=>x.replace(/\s/g,"").includes(q)).slice(0,8); ul.style.display=q?"block":"none";
+         ul.innerHTML=r.length?r.map(x=>`<li style="cursor:pointer;padding:6px 10px">${x.replace(inp.value.trim(),m=>`<b>${m}</b>`)}</li>`).join(""):`<li class="mut">결과 없음</li>`;
+         $$("li",ul).forEach(li=>li.onclick=()=>{ if(li.classList.contains("mut"))return; inp.value=li.textContent; ul.style.display="none"; }); }; }},
+  ],
+  rule:["20개 이하 → 드롭다운","20개 이상 + 이름을 앎 → 검색 콤보박스","훑어보며 골라야 함 → 분류(그룹)로 나눈 목록 또는 2단계 선택 (시군 → 지점)","휴대폰 시간·날짜 → 휠 피커 또는 기본 날짜 입력"],
+  mine:"측정소·업체명처럼 수백 개인 목록은 검색 콤보박스(HTML datalist로도 간단히 가능)가 정답에 가깝습니다.",
+  rel:["choice","date","search"]
+});
+
+G.push({
+  id:"date", cat:"in", title:"날짜 입력: 달력 · 직접 입력 · 세 칸 · 빠른 선택",
+  q:"날짜를 <b>어떻게</b> 받을까?",
+  tags:"date picker 달력 calendar 날짜 기간",
+  opts:[
+    {n:"브라우저 달력", en:"input type=date", when:"가까운 날짜 하나 (외부 라이브러리 없이)", good:["코드 1줄","형식 오류 없음"], bad:["브라우저마다 모양이 다름","먼 과거(생년월일)는 불편"],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input type="date" class="in" value="2026-03-17"><div class="mut mt" id="o">값: 2026-03-17</div>`); $("input",d).oninput=e=>$("#o",d).textContent="값: "+e.target.value; }},
+    {n:"직접 입력", en:"Text + format", when:"날짜를 이미 알고 빠르게 칠 때 (생년월일, 대량 입력)", good:["키보드만으로 가장 빠름"], bad:["형식 오류 → 자동 변환·검증 필요"],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input class="in" placeholder="20260317 또는 2026-03-17"><div class="hp" id="o">숫자 8자리만 쳐도 됩니다</div>`);
+       $("input",d).oninput=e=>{ const v=e.target.value.replace(/\D/g,""); const o=$("#o",d); if(v.length===8){ const t=`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6)}`; const ok=!isNaN(new Date(t)); o.textContent=ok?"✓ "+t+" 로 인식":"⚠ 없는 날짜"; o.className="hp"+(ok?"":" bad"); } else { o.textContent="숫자 8자리만 쳐도 됩니다"; o.className="hp"; } }; }},
+    {n:"세 칸 (연·월·일)", en:"Three selects", when:"생년월일처럼 먼 날짜", good:["오류 없음","먼 연도도 빠름"], bad:["클릭 많음"],
+     demo(s){ D(s,`<label class="lb">생년월일</label><div class="row"><select class="in">${Array.from({length:60},(_,i)=>`<option>${2026-i}</option>`).join("")}</select><select class="in">${Array.from({length:12},(_,i)=>`<option>${i+1}월</option>`).join("")}</select><select class="in">${Array.from({length:31},(_,i)=>`<option>${i+1}일</option>`).join("")}</select></div>`); }},
+    {n:"빠른 선택 + 달력", en:"Presets", when:"조회 기간 (최근 7일, 이번 달 등)", good:["자주 쓰는 기간이 클릭 1번"], bad:["사용자 지정은 따로 필요"],
+     demo(s){ const d=D(s,`<div class="row" style="flex-wrap:wrap">${["오늘","최근 7일","이번 달","지난달","직접 선택"].map((n,i)=>`<button class="chip ${i===1?"on":""}">${n}</button>`).join("")}</div><div class="row mt" id="cu" style="display:none"><input type="date" class="in" value="2026-03-01">~<input type="date" class="in" value="2026-03-17"></div><div class="mut mt" id="o">2026-03-11 ~ 2026-03-17</div>`);
+       const map={"오늘":"2026-03-17 ~ 2026-03-17","최근 7일":"2026-03-11 ~ 2026-03-17","이번 달":"2026-03-01 ~ 2026-03-17","지난달":"2026-02-01 ~ 2026-02-28"};
+       $$(".chip",d).forEach(c=>c.onclick=()=>{ $$(".chip",d).forEach(x=>x.classList.toggle("on",x===c)); $("#cu",d).style.display=c.textContent==="직접 선택"?"flex":"none"; $("#o",d).textContent=map[c.textContent]||"기간을 고르세요"; }); }},
+  ],
+  rule:["업무 PC 도구의 기본 → 브라우저 달력 (input type=date)","대량 입력·먼 날짜 → 직접 입력 + 자동 형식 변환","조회 기간 → 빠른 선택 칩 + '직접 선택'","표시할 때는 항상 YYYY-MM-DD 한 가지 형식"],
+  trap:"2026/3/17, 26.03.17, 3월17일이 섞여 엑셀 정렬이 깨지는 것. 받을 때 하나로 통일하세요.",
+  rel:["picker","validate","mask"]
+});
+
+G.push({
+  id:"number", cat:"in", title:"숫자: 입력칸 · 스테퍼 · 슬라이더",
+  q:"숫자 값을 <b>어떻게</b> 받을까?",
+  tags:"number stepper slider range 수량 범위",
+  opts:[
+    {n:"숫자 입력칸", en:"Number input", when:"정확한 값을 알 때 (측정값 13.2)", good:["가장 정확·빠름"], bad:["범위 안내가 없으면 엉뚱한 값"],
+     demo(s){ const d=D(s,`<label class="lb">수온 (℃)</label><input class="in" inputmode="decimal" value="13.2"><div class="hp" id="o">0~40 사이</div>`);
+       $("input",d).oninput=e=>{ const v=+e.target.value; const ok=e.target.value!==""&&!isNaN(v)&&v>=0&&v<=40; $("#o",d).className="hp"+(ok?"":" bad"); $("#o",d).textContent=ok?"0~40 사이":"⚠ 0~40 사이 숫자를 입력하세요"; }; }},
+    {n:"스테퍼", en:"Stepper (− +)", when:"작은 정수 (수량 1~10)", good:["터치로 쉬움","범위 밖 불가"], bad:["큰 숫자는 많이 눌러야"],
+     demo(s){ const d=D(s,`<span class="lb">시료병 개수</span><div class="row"><button class="b o" id="m">−</button><b id="v" style="width:40px;text-align:center;font-size:20px">2</b><button class="b o" id="p">+</button></div><span class="mut">1~10</span>`,"c"); let v=2;
+       const up=()=>{ $("#v",d).textContent=v; $("#m",d).disabled=v<=1; $("#p",d).disabled=v>=10; }; $("#m",d).onclick=()=>{v--;up();}; $("#p",d).onclick=()=>{v++;up();}; up(); }},
+    {n:"슬라이더", en:"Slider", when:"대략적인 값, 바로 결과를 보며 조절 (투명도, 기준선)", good:["감각적","결과 미리보기와 잘 맞음"], bad:["정확한 값 맞추기 어려움"],
+     demo(s){ const d=D(s,`<span class="lb">지도 투명도 <b id="v">60</b>%</span><input type="range" min="0" max="100" value="60" style="width:100%"><div id="bx" style="height:70px;border-radius:10px;background:var(--accent);opacity:.6;display:grid;place-items:center;color:#fff">레이어</div>`);
+       $("input",d).oninput=e=>{ $("#v",d).textContent=e.target.value; $("#bx",d).style.opacity=e.target.value/100; }; }},
+  ],
+  rule:["정확한 값 → 입력칸 (+ 단위·범위 표시)","작은 정수 → 스테퍼","대략적 + 결과를 보며 → 슬라이더 (옆에 숫자 표시 필수)","슬라이더와 입력칸을 함께 두면 둘의 장점"],
+  rel:["validate","mask"]
+});
+
+G.push({
+  id:"validate", cat:"in", title:"검증 시점: 제출할 때 · 입력하는 중 · 칸을 벗어날 때",
+  q:"입력이 틀렸다는 걸 <b>언제</b> 알려 줄까?",
+  tags:"validation 유효성 검사 오류 실시간",
+  opts:[
+    {n:"제출할 때", en:"On submit", when:"칸이 1~2개인 짧은 폼", good:["입력 중 방해 없음"], bad:["다 쓰고 나서야 여러 개 오류 발견"],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input class="in" id="a" placeholder="2026-03-17"><label class="lb mt">수온</label><input class="in" id="b"><div id="e"></div><button class="b p w mt">등록</button>`);
+       $("button",d).onclick=()=>{ const e=[]; if(!/^\d{4}-\d{2}-\d{2}$/.test($("#a",d).value)) e.push("채수일 형식"); if($("#b",d).value===""||isNaN(+$("#b",d).value)) e.push("수온 숫자"); $("#e",d).innerHTML=e.length?`<div class="hp bad">⚠ 확인: ${e.join(", ")}</div>`:""; if(!e.length) toast(s,"등록됨"); }; }},
+    {n:"입력하는 중 (실시간)", en:"Live", when:"비밀번호 규칙, 글자 수 제한", good:["즉시 고칠 수 있음"], bad:["다 쓰기도 전에 빨간 불 → 짜증"],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input class="in" placeholder="2026-03-17"><div class="hp">입력하는 동안 계속 검사</div>`);
+       $("input",d).oninput=e=>{ const ok=/^\d{4}-\d{2}-\d{2}$/.test(e.target.value); e.target.className="in "+(ok?"good":"bad"); $(".hp",d).className="hp"+(ok?"":" bad"); $(".hp",d).textContent=ok?"✓ 좋아요":"⚠ 2026-03-17 형식"; }; }},
+    {n:"칸을 벗어날 때", en:"On blur", when:"대부분의 폼 (추천 기본값)", good:["다 쓴 뒤 바로 알려줌","방해 적음"], bad:["마지막 칸은 제출 때 한 번 더 검사 필요"],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input class="in" placeholder="2026-03-17"><div class="hp">다 쓰고 다른 칸을 누르면 검사</div><label class="lb mt">메모</label><input class="in">`);
+       const i=$("input",d); i.onblur=()=>{ if(!i.value) return; const ok=/^\d{4}-\d{2}-\d{2}$/.test(i.value); i.className="in "+(ok?"good":"bad"); $(".hp",d).className="hp"+(ok?"":" bad"); $(".hp",d).textContent=ok?"✓ 좋아요":"⚠ 2026-03-17 형식으로"; };
+       i.oninput=()=>{ if(i.classList.contains("bad") && /^\d{4}-\d{2}-\d{2}$/.test(i.value)){ i.className="in good"; $(".hp",d).className="hp"; $(".hp",d).textContent="✓ 좋아요"; } }; }},
+  ],
+  rule:["기본 → 칸을 벗어날 때 검사 + 고치는 중엔 실시간으로 초록 불","규칙이 있는 입력(비밀번호) → 실시간 체크리스트","제출 때 → 모든 칸 다시 검사, 첫 오류 칸으로 이동","오류 문구는 그 칸 바로 아래에"],
+  rel:["label","errorMsg","mask"]
+});
+
+G.push({
+  id:"formLen", cat:"in", title:"긴 폼: 한 화면 · 단계형 마법사 · 섹션 묶음",
+  q:"입력 항목이 <b>많을 때</b> 어떻게 나눌까?",
+  tags:"wizard 마법사 단계 form 긴폼 섹션",
+  opts:[
+    {n:"한 화면에 전부", en:"Single page", when:"10개 이하, 숙련자가 자주 쓰는 폼", good:["전체를 보고 아무 칸이나 수정"], bad:["길면 겁나고 빠뜨림"],
+     demo(s){ D(s,["지점명","채수일","채수자","수온","pH","DO","탁도","메모"].map(n=>`<label class="lb mt">${n}</label><input class="in">`).join("")+`<button class="b p w mt">등록</button>`); }},
+    {n:"단계형 마법사", en:"Wizard", when:"처음 쓰는 사람, 순서가 있는 절차", good:["한 번에 조금씩","이전 답에 따라 다음 질문 바꾸기 가능"], bad:["전체를 못 봄","되돌아가기 번거로움"],
+     demo(s){ const st=[["기본",["지점명","채수일"]],["현장",["수온","pH"]],["확인",[]]]; let k=0; const d=D(s,""); const draw=()=>{ d.innerHTML=`<div class="mut">${k+1} / 3 · ${st[k][0]}</div><div class="pb mt"><i style="width:${(k+1)/3*100}%"></i></div>${st[k][1].map(n=>`<label class="lb mt">${n}</label><input class="in">`).join("")||`<p>입력 내용을 확인하세요.</p>`}<div class="row mt"><button class="b o f" ${k?"":"disabled"}>이전</button><button class="b p f">${k===2?"제출":"다음"}</button></div>`;
+       const [p,n]=$$(".row button",d); p.onclick=()=>{k--;draw();}; n.onclick=()=>{ if(k<2){k++;draw();} else toast(s,"제출됨"); }; }; draw(); }},
+    {n:"섹션 묶음", en:"Grouped sections", when:"항목이 많지만 전체를 보며 수정해야 할 때", good:["구조가 보임","한 화면 유지"], bad:["여전히 김"],
+     demo(s){ D(s,[["기본 정보",["지점명","채수일"]],["현장 측정",["수온","pH","DO"]],["기타",["메모"]]].map(([h,f])=>`<div class="crd" style="margin-bottom:8px"><b style="font-size:13px">${h}</b>${f.map(n=>`<div class="row mt"><span style="width:50px;font-size:12.5px">${n}</span><input class="in" style="padding:5px 8px"></div>`).join("")}</div>`).join("")); }},
+  ],
+  rule:["10개 이하 → 한 화면","10개 이상 + 처음 쓰는 사람 → 단계형 (진행 표시 필수)","10개 이상 + 숙련자 → 섹션 묶음","질문 수를 줄이는 게 먼저: 자동으로 알 수 있는 값(날짜, 담당자)은 미리 채우기"],
+  rel:["progress","label"]
+});
+
+G.push({
+  id:"multi", cat:"in", title:"여러 개 고르기: 체크 목록 · 태그 입력 · 다중 선택 칩",
+  q:"선택지 중 <b>여러 개</b>를 고르게 할 때?",
+  tags:"multi select tag input chip 다중선택 태그",
+  opts:[
+    {n:"체크박스 목록", en:"Checkbox list", when:"선택지 10개 이하", good:["무엇이 있는지 다 보임"], bad:["많으면 길어짐"],
+     demo(s){ D(s,`<b>분석 항목</b><div style="columns:2;margin-top:6px">${["pH","BOD","COD","SS","T-N","T-P","DO","탁도"].map((n,i)=>`<label class="row" style="padding:3px 0"><input type="checkbox" ${i%3?"":"checked"}> ${n}</label>`).join("")}</div>`); }},
+    {n:"태그 입력", en:"Tag input", when:"자유롭게 새 값도 추가 (키워드, 담당자 이름)", good:["새 값 추가 가능","선택한 것이 칩으로 보임"], bad:["오타·중복 관리 필요"],
+     demo(s){ let tags=["현장측정","강우후"]; const d=D(s,`<div class="in" style="display:flex;flex-wrap:wrap;gap:4px;min-height:42px;align-items:center" id="box"></div><div class="mut mt">입력 후 Enter</div>`);
+       const draw=()=>{ $("#box",d).innerHTML=tags.map((t,i)=>`<span class="chip on">${esc(t)}<button data-i="${i}">✕</button></span>`).join("")+`<input style="border:0;outline:0;flex:1;min-width:60px" placeholder="태그 추가">`;
+         $$("[data-i]",d).forEach(b=>b.onclick=()=>{tags.splice(+b.dataset.i,1);draw();});
+         const i=$("#box input",d); i.onkeydown=e=>{ if(e.key==="Enter"&&i.value.trim()){ if(!tags.includes(i.value.trim())) tags.push(i.value.trim()); draw(); $("#box input",d).focus(); } if(e.key==="Backspace"&&!i.value&&tags.length){tags.pop();draw();$("#box input",d).focus();} }; };
+       draw(); }},
+    {n:"다중 선택 칩", en:"Filter chips", when:"필터처럼 켜고 끄기", good:["눌러서 바로 켜고 끔","공간 효율"], bad:["많으면 산만"],
+     demo(s){ const d=D(s,`<b>지점 필터</b><div class="row mt" style="flex-wrap:wrap">${SITES.slice(0,7).map((n,i)=>`<button class="chip ${i<2?"on":""}">${n}</button>`).join("")}</div><div class="mut mt" id="o"></div>`);
+       const up=()=>$("#o",d).textContent=`${$$(".chip.on",d).length}개 선택`; $$(".chip",d).forEach(c=>c.onclick=()=>{c.classList.toggle("on");up();}); up(); }},
+  ],
+  rule:["10개 이하 고정 목록 → 체크박스","새 값을 만들 수 있음 → 태그 입력","필터 → 칩 (+ '모두 해제')","수십 개 고정 목록 → 검색 + 체크 목록, 선택된 것은 위에 칩으로"],
+  rel:["choice","filter"]
+});
+
+G.push({
+  id:"file", cat:"in", title:"파일 넣기: 선택 버튼 · 끌어다 놓기 · 붙여넣기",
+  q:"파일·사진을 <b>어떻게</b> 넣게 할까?",
+  tags:"upload 업로드 drag drop 드래그 파일 첨부 paste",
+  opts:[
+    {n:"파일 선택 버튼", en:"File input", when:"항상 (기본으로 꼭 있어야 함)", good:["누구나 앎","휴대폰·키보드 OK"], bad:["여러 파일·폴더는 번거로움"],
+     demo(s){ const d=D(s,`<label class="b p" style="display:inline-block;cursor:pointer">파일 선택<input type="file" multiple hidden></label><div class="mut" id="o">선택된 파일 없음</div>`,"c");
+       $("input",d).onchange=e=>$("#o",d).textContent=[...e.target.files].map(f=>f.name).join(", ")||"선택된 파일 없음"; }},
+    {n:"끌어다 놓기 영역", en:"Drag & drop", when:"PC에서 여러 파일을 자주 넣을 때", good:["탐색기에서 바로 끌어옴","여러 개 한 번에"], bad:["모르는 사람도 있음 → 버튼 병행"],
+     demo(s){ const d=D(s,`<div class="drop" style="height:100%;display:grid;place-items:center"><div>📂 파일을 여기로 끌어다 놓으세요<br><span class="mut">또는 <label style="color:var(--accent);cursor:pointer;text-decoration:underline">찾아보기<input type="file" multiple hidden></label></span><div id="o" class="mut mt"></div></div></div>`);
+       const z=$(".drop",d), show=fs=>$("#o",d).textContent=[...fs].map(f=>f.name).join(", ");
+       z.ondragover=e=>{e.preventDefault();z.classList.add("ov");}; z.ondragleave=()=>z.classList.remove("ov"); z.ondrop=e=>{e.preventDefault();z.classList.remove("ov");show(e.dataTransfer.files);}; $("input",d).onchange=e=>show(e.target.files); }},
+    {n:"붙여넣기 (Ctrl+V)", en:"Paste", when:"화면 캡처·엑셀 표 붙여넣기", good:["캡처 → 바로 붙이기, 가장 빠름"], bad:["기능이 있는지 알려줘야 함"],
+     demo(s){ const d=D(s,`<div class="drop" tabindex="0" style="height:100%;display:grid;place-items:center">여기를 누르고 Ctrl+V<br><span class="mut">엑셀 표나 캡처 이미지를 붙여 보세요</span><div id="o" class="mut"></div></div>`);
+       $(".drop",d).onpaste=e=>{ e.preventDefault(); const f=[...e.clipboardData.files]; const t=e.clipboardData.getData("text"); $("#o",d).textContent=f.length?`이미지 ${f.length}개 받음`:t?`표 ${t.trim().split("\n").length}행 받음`:"받은 내용 없음"; }; }},
+  ],
+  rule:["파일 선택 버튼은 <b>항상</b> 둔다","PC 업무 도구 → 끌어다 놓기 영역 + 버튼","엑셀 표 → 붙여넣기 지원하면 체감이 크게 좋아짐","받은 뒤엔 파일명·개수·오류(형식 안 맞음)를 바로 보여주기"],
+  mine:"HTML 단일 파일 도구는 파일 선택 + 끌어다 놓기 + (폴더 처리면) File System Access API 조합이 표준.",
+  rel:["empty","errorMsg"]
+});
+
+G.push({
+  id:"password", cat:"in", title:"비밀번호: 두 번 입력 · 보기 버튼",
+  q:"잘못 친 비밀번호를 <b>어떻게</b> 막을까?",
+  tags:"password 비밀번호 확인 show hide",
+  opts:[
+    {n:"두 번 입력", en:"Confirm field", when:"(전통 방식)", good:["오타를 잡음"], bad:["입력이 두 배","복사해 붙이면 의미 없음"],
+     demo(s){ const d=D(s,`<label class="lb">비밀번호</label><input type="password" class="in"><label class="lb mt">비밀번호 확인</label><input type="password" class="in"><div class="hp" id="o"></div>`);
+       const [a,b]=$$("input",d); b.oninput=()=>{ const ok=a.value===b.value; $("#o",d).textContent=ok?"✓ 일치":"⚠ 일치하지 않음"; $("#o",d).className="hp"+(ok?"":" bad"); }; }},
+    {n:"보기 버튼", en:"Show/Hide", when:"요즘 권장 방식", good:["한 번만 입력","직접 눈으로 확인"], bad:["옆 사람이 볼 수 있음 (기본은 숨김)"],
+     demo(s){ const d=D(s,`<label class="lb">비밀번호</label><div class="row"><input type="password" class="in" value="hantan2026!"><button class="b o s">보기</button></div><div class="hp">8자 이상, 숫자·기호 포함</div>`);
+       $("button",d).onclick=e=>{ const i=$("input",d); i.type=i.type==="password"?"text":"password"; e.target.textContent=i.type==="password"?"보기":"숨기기"; }; }},
+  ],
+  rule:["기본 → 보기 버튼 + 규칙 안내","규칙은 미리 보여주고 실시간 체크","붙여넣기를 막지 않기 (비밀번호 관리자 사용자)"],
+  rel:["validate"]
+});
+
+G.push({
+  id:"edit", cat:"in", title:"수정: 그 자리 편집 · 편집 창 · 편집 모드",
+  q:"이미 있는 값을 <b>어떻게</b> 고치게 할까?",
+  tags:"inline edit 인라인 편집 수정 edit mode",
+  opts:[
+    {n:"그 자리 편집", en:"Inline edit", when:"한 칸짜리 값을 가끔 수정", good:["가장 빠름, 맥락 유지"], bad:["실수로 바뀔 수 있음","여러 칸 수정은 불편"],
+     demo(s){ const d=D(s,`<ul class="lst">${SITES.slice(0,4).map(n=>`<li><span class="f ed" style="cursor:text;border-bottom:1px dashed transparent">${n}</span><span class="mut">✎</span></li>`).join("")}</ul><div class="mut" style="padding:8px">이름을 클릭해 바로 고치세요 (Enter 저장, Esc 취소)</div>`,"np");
+       $$(".ed",d).forEach(sp=>sp.onclick=()=>{ const old=sp.textContent; sp.innerHTML=`<input class="in" style="padding:3px 6px" value="${old}">`; const i=$("input",sp); i.focus(); i.select(); let done=false; const fin=v=>{ if(done)return; done=true; sp.textContent=v; if(v!==old) toast(s,"저장됨"); }; i.onkeydown=e=>{ if(e.key==="Enter") fin(i.value||old); if(e.key==="Escape") fin(old); }; i.onblur=()=>fin(i.value||old); }); }},
+    {n:"편집 창", en:"Edit dialog", when:"여러 칸을 함께 고칠 때", good:["저장/취소가 분명"], bad:["화면이 가려짐"],
+     demo(s){ const d=D(s,`<ul class="lst">${SITES.slice(0,4).map(n=>`<li><span class="f">${n}</span><button class="b o s">수정</button></li>`).join("")}</ul>`,"np");
+       $$("button",d).forEach(b=>b.onclick=()=>{ const n=b.previousElementSibling.textContent; modal(s,"지점 수정",`<label class="lb">지점명</label><input class="in" value="${n}"><label class="lb mt">담당자</label><input class="in" value="홍길동">`,[{t:"취소"},{t:"저장",k:"p",fn:()=>toast(s,"저장됨")}]); }); }},
+    {n:"편집 모드", en:"Edit mode", when:"여러 항목을 한꺼번에 정리 (순서 바꾸기, 일괄 삭제)", good:["실수 방지","일괄 작업에 적합"], bad:["모드 전환을 알아야 함"],
+     demo(s){ let ed=false; const d=D(s,`<div class="mini-app"><div class="mini-bar"><span class="f">지점 목록</span><button class="b t s" id="m">편집</button></div><div class="mini-body"><ul class="lst"></ul></div></div>`,"np");
+       const draw=()=>{ $("ul",d).innerHTML=SITES.slice(0,5).map(n=>`<li>${ed?'<input type="checkbox">':""}<span class="f">${ed?`<input class="in" style="padding:3px 6px" value="${n}">`:n}</span>${ed?"☰":""}</li>`).join(""); $("#m",d).textContent=ed?"완료":"편집"; };
+       $("#m",d).onclick=()=>{ ed=!ed; draw(); if(!ed) toast(s,"변경 저장됨"); }; draw(); }},
+  ],
+  rule:["한 칸, 가끔 → 그 자리 편집","여러 칸 → 편집 창 (또는 상세 화면)","여러 항목 일괄 → 편집 모드","어떤 방식이든 Esc/취소로 되돌릴 수 있어야 함"],
+  rel:["overlay","bulk","reorder"]
+});
+
+G.push({
+  id:"textarea", cat:"in", title:"긴 글 칸: 고정 높이 · 자동 늘어남 + 글자 수",
+  q:"메모·의견처럼 <b>긴 글</b>을 받는 칸은?",
+  tags:"textarea 메모 글자수 counter auto grow",
+  opts:[
+    {n:"고정 높이", en:"Fixed", when:"글 길이가 대체로 일정", good:["화면이 안 흔들림"], bad:["길게 쓰면 안쪽 스크롤 → 전체를 못 봄"],
+     demo(s){ D(s,`<label class="lb">현장 메모</label><textarea class="in" style="height:70px;resize:none">탁도 높음. 상류 공사 영향으로 보임. 다음 주 재채수 필요. 주변 하수관 확인. 사진 3장 첨부.</textarea>`); }},
+    {n:"자동 늘어남 + 글자 수", en:"Auto-grow + counter", when:"길이가 들쭉날쭉, 글자 제한이 있음", good:["쓴 글을 다 보며 씀","제한을 미리 앎"], bad:["아주 길면 화면이 밀림 → 최대 높이 설정"],
+     demo(s){ const d=D(s,`<label class="lb">현장 메모</label><textarea class="in" style="resize:none;overflow:hidden;min-height:60px;max-height:150px" maxlength="100">탁도 높음.</textarea><div class="hp" style="text-align:right" id="o"></div>`);
+       const t=$("textarea",d); const up=()=>{ t.style.height="auto"; t.style.height=Math.min(150,t.scrollHeight+2)+"px"; t.style.overflow=t.scrollHeight>150?"auto":"hidden"; $("#o",d).textContent=`${t.value.length} / 100`; $("#o",d).className="hp"+(t.value.length>90?" bad":""); }; t.oninput=up; up(); }},
+  ],
+  rule:["글자 제한이 있으면 → 반드시 '12 / 100' 표시","길이가 다양하면 → 자동 늘어남 (최대 높이 지정)","엑셀 셀로 들어갈 글이면 줄바꿈 처리 방식도 정해 두기"],
+  rel:["label"]
+});
+
+G.push({
+  id:"mask", cat:"in", title:"형식 있는 값: 자유 입력 · 자동 서식(마스크)",
+  q:"전화번호·사업자번호처럼 <b>형식이 정해진 값</b>은?",
+  tags:"input mask 전화번호 하이픈 자동서식 format",
+  opts:[
+    {n:"자유 입력", en:"Free text", when:"형식이 다양한 값 (해외 번호 등)", good:["어떤 형식이든 받음"], bad:["010-1234-5678, 01012345678 섞임 → 정리 필요"],
+     demo(s){ D(s,`<label class="lb">연락처</label><input class="in" placeholder="자유롭게 입력"><div class="hp">010-1234-5678 / 01012345678 / 010 1234 5678 …</div>`); }},
+    {n:"자동 서식", en:"Input mask", when:"한국 전화번호·사업자번호·날짜처럼 형식이 하나", good:["숫자만 쳐도 정리됨","저장 형식 통일"], bad:["붙여넣기·지우기 때 커서가 튀지 않게 주의"],
+     demo(s){ const d=D(s,`<label class="lb">연락처</label><input class="in" inputmode="numeric" placeholder="숫자만 입력"><div class="hp">하이픈은 자동으로 들어갑니다</div><label class="lb mt">사업자번호</label><input class="in" inputmode="numeric" placeholder="숫자 10자리">`);
+       const [p,b]=$$("input",d);
+       p.oninput=()=>{ const v=p.value.replace(/\D/g,"").slice(0,11); p.value=v.length<4?v:v.length<8?`${v.slice(0,3)}-${v.slice(3)}`:`${v.slice(0,3)}-${v.slice(3,v.length-4)}-${v.slice(-4)}`; };
+       b.oninput=()=>{ const v=b.value.replace(/\D/g,"").slice(0,10); b.value=[v.slice(0,3),v.slice(3,5),v.slice(5)].filter(Boolean).join("-"); }; }},
+  ],
+  rule:["형식이 하나 → 자동 서식","형식이 여러 개 → 자유 입력 + 저장할 때 정리","저장은 항상 한 형식으로 통일 (엑셀 정렬·검색을 위해)"],
+  rel:["date","validate"]
+});
+
+G.push({
+  id:"required", cat:"in", title:"필수 표시: 별표(*) · '(선택)' 표시",
+  q:"필수 칸과 선택 칸을 <b>어떻게 구분</b>할까?",
+  tags:"required optional 필수 선택 별표 asterisk",
+  opts:[
+    {n:"필수에 별표 *", en:"Asterisk", when:"선택 칸이 더 많은 폼", good:["익숙함"], bad:["대부분 필수면 별표 투성이"],
+     demo(s){ D(s,["지점명","채수일","수온","pH","메모"].map((n,i)=>`<label class="lb mt">${n}${i<4?' <span style="color:var(--danger)">*</span>':""}</label><input class="in" style="padding:5px 8px">`).join("")+`<div class="hp mt"><span style="color:var(--danger)">*</span> 필수 항목</div>`); }},
+    {n:"선택에 '(선택)'", en:"Mark optional", when:"필수 칸이 더 많은 폼", good:["표시가 적어 깔끔","선택 칸이 분명"], bad:[],
+     demo(s){ D(s,["지점명","채수일","수온","pH","메모"].map((n,i)=>`<label class="lb mt">${n}${i===4?' <span class="mut" style="font-weight:400">(선택)</span>':""}</label><input class="in" style="padding:5px 8px">`).join("")); }},
+  ],
+  rule:["<b>적은 쪽</b>에 표시한다","별표를 쓰면 '* 필수 항목' 설명을 맨 위에","필수가 아닌 칸은 정말 필요한지 다시 생각 (칸 수 줄이기가 최고)"],
+  rel:["label","formLen"]
+});
+
+/* ---- data_nav.js ---- */
+/* ===================== 탐색·이동 ===================== */
+G.push({
+  id:"navBar", cat:"nav", title:"햄버거 상단바 · 하단 탭바 · 사이드바 · 상단 가로 메뉴",
+  q:"프로그램의 <b>주 메뉴</b>를 어디에 둘까?",
+  tags:"navigation 메뉴 hamburger tab bar sidebar gnb lnb 내비게이션",
+  opts:[
+    {n:"햄버거 + 서랍", en:"Hamburger drawer", when:"휴대폰, 가끔 쓰는 메뉴가 많을 때", good:["화면이 넓음"], bad:["숨어 있어 잘 안 씀","2번 눌러야 이동"],
+     demo(s){ const m=["홈","시료","지도","통계","설정"]; const d=D(s,`<div class="mini-app"><div class="mini-bar"><button class="ic" id="h">☰</button><span id="t">홈</span></div><div class="mini-body d c" id="b" style="color:var(--gray)">홈 화면</div></div>`,"np");
+       $("#h",d).onclick=()=>{ const o=overlay(s,"side l",`<b>메뉴</b><div class="col mt">${m.map(x=>`<button class="b o w" style="text-align:left">${x}</button>`).join("")}</div>`); $$("button",o.p).forEach(b=>b.onclick=()=>{ $("#t",d).textContent=b.textContent; $("#b",d).textContent=b.textContent+" 화면"; o.close(); }); }; }},
+    {n:"하단 탭바", en:"Bottom tab bar", when:"휴대폰, 핵심 화면 3~5개를 자주 오감", good:["항상 보임","엄지로 1번"], bad:["5개가 한계"],
+     demo(s){ const m=[["home","홈"],["list","시료"],["map","지도"],["chart","통계"],["gear","설정"]]; const d=D(s,`<div class="mini-app"><div class="mini-bar" id="t">홈</div><div class="mini-body d c" id="b" style="color:var(--gray)">홈 화면</div><div class="row" style="border-top:1px solid #eef0f3;height:52px;gap:0">${m.map((x,i)=>`<button style="flex:1;border:0;background:none;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;color:${i?"var(--gray)":"var(--accent)"}">${ICON[x[0]]}${x[1]}</button>`).join("")}</div></div>`,"np");
+       $$(".row button",d).forEach(b=>b.onclick=()=>{ $$(".row button",d).forEach(x=>x.style.color=x===b?"var(--accent)":"var(--gray)"); $("#t",d).textContent=b.textContent; $("#b",d).textContent=b.textContent+" 화면"; }); }},
+    {n:"사이드바", en:"Sidebar", when:"PC 업무 도구, 메뉴가 많음 (이 도감처럼)", good:["메뉴가 많아도 다 보임","현재 위치가 분명"], bad:["가로 공간을 차지"],
+     demo(s){ const m=["홈","시료","지도","통계","설정","도움말"]; const d=D(s,`<div style="display:flex;height:100%"><div style="width:80px;background:#1b2130;padding:6px">${m.map((x,i)=>`<button style="display:block;width:100%;border:0;border-radius:6px;padding:7px 6px;text-align:left;font-size:12px;background:${i?"none":"var(--accent)"};color:#fff">${x}</button>`).join("")}</div><div class="d c" style="position:relative;flex:1;color:var(--gray)" id="b">홈 화면</div></div>`,"np");
+       $$("button",d).forEach(b=>b.onclick=()=>{ $$("button",d).forEach(x=>x.style.background=x===b?"var(--accent)":"none"); $("#b",d).textContent=b.textContent+" 화면"; }); }},
+    {n:"상단 가로 메뉴", en:"Top nav", when:"PC 웹사이트, 메뉴 4~7개", good:["익숙함","세로 공간 유지"], bad:["메뉴가 많으면 넘침"],
+     demo(s){ const m=["홈","시료","지도","통계","설정"]; const d=D(s,`<div class="mini-app"><div class="tabs" style="padding:0 6px">${m.map((x,i)=>`<button class="${i?"":"on"}">${x}</button>`).join("")}</div><div class="mini-body d c" id="b" style="color:var(--gray)">홈 화면</div></div>`,"np");
+       $$(".tabs button",d).forEach(b=>b.onclick=()=>{ $$(".tabs button",d).forEach(x=>x.classList.toggle("on",x===b)); $("#b",d).textContent=b.textContent+" 화면"; }); }},
+  ],
+  rule:["PC 업무 도구 + 메뉴 많음 → 사이드바","PC + 메뉴 4~7개 → 상단 가로 메뉴","휴대폰 + 핵심 3~5개 → 하단 탭바","휴대폰 + 부가 메뉴 → 햄버거 (탭바와 함께)","현재 위치는 항상 강조 표시"],
+  rel:["tabsPage","breadcrumb","cmdk"]
+});
+
+G.push({
+  id:"tabsPage", cat:"nav", title:"탭 · 긴 한 페이지 + 목차",
+  q:"한 화면 안 여러 묶음의 내용을 <b>나눠 보여 줄까, 이어서 보여 줄까?</b>",
+  tags:"tab 탭 목차 anchor scrollspy 섹션",
+  opts:[
+    {n:"탭", en:"Tabs", when:"서로 독립된 내용 (기본정보 / 측정값 / 사진)", good:["한 번에 한 묶음만 → 깔끔"], bad:["다른 탭 내용과 비교 불가","인쇄·Ctrl+F에 불리"],
+     demo(s){ const T={"기본정보":"지점명: 한탄강 1지점<br>좌표: 38.07, 127.07","측정값":"BOD 1.8 · pH 7.4 · DO 9.1","사진":"📷 📷 📷"}; const d=D(s,`<div class="tabs">${Object.keys(T).map((k,i)=>`<button class="${i?"":"on"}">${k}</button>`).join("")}</div><div class="mt" id="c">${T["기본정보"]}</div>`);
+       $$(".tabs button",d).forEach(b=>b.onclick=()=>{ $$(".tabs button",d).forEach(x=>x.classList.toggle("on",x===b)); $("#c",d).innerHTML=T[b.textContent]; }); }},
+    {n:"긴 페이지 + 목차", en:"Long page + TOC", when:"이어서 읽는 문서, 매뉴얼, 인쇄할 화면", good:["전체를 스크롤로 훑음","Ctrl+F·인쇄 OK"], bad:["길면 위치를 잃음 → 목차 필요"],
+     demo(s){ const sec=["설치","사용법","문제 해결","주의"]; const d=D(s,`<div style="display:flex;height:100%"><div style="width:84px;border-right:1px solid #eef0f3;padding:8px 4px;font-size:12px">${sec.map((x,i)=>`<button data-i="${i}" style="display:block;border:0;background:none;padding:4px;text-align:left;width:100%;color:${i?"var(--gray)":"var(--accent)"};font-weight:${i?400:700}">${x}</button>`).join("")}</div><div class="sc" style="flex:1;overflow:auto;padding:0 10px">${sec.map((x,i)=>`<h4 data-s="${i}" style="margin:12px 0 4px">${x}</h4><p class="mut" style="margin:0 0 30px">${x} 내용이 여기에 이어집니다. 스크롤하면 왼쪽 목차의 현재 위치가 바뀝니다.</p>`).join("")}<div style="height:120px"></div></div></div>`,"np");
+       const sc=$(".sc",d), hs=$$("h4",d), bs=$$("[data-i]",d);
+       bs.forEach(b=>b.onclick=()=>sc.scrollTo({top:hs[+b.dataset.i].offsetTop-6,behavior:"smooth"}));
+       sc.onscroll=()=>{ let k=0; hs.forEach((h,i)=>{ if(h.offsetTop-sc.scrollTop<40) k=i; }); bs.forEach((b,i)=>{ b.style.color=i===k?"var(--accent)":"var(--gray)"; b.style.fontWeight=i===k?700:400; }); }; }},
+  ],
+  rule:["서로 독립, 한 번에 하나만 봄 → 탭","이어 읽음·비교함·인쇄함 → 긴 페이지 + 목차","탭이 6개를 넘으면 → 사이드바나 드롭다운으로","탭 안에 또 탭은 피하기"],
+  rel:["accordion","navBar"]
+});
+
+G.push({
+  id:"breadcrumb", cat:"nav", title:"브레드크럼 · 뒤로가기 버튼",
+  q:"깊이 들어간 화면에서 <b>지금 어디인지, 어떻게 돌아갈지</b> 알려 주려면?",
+  tags:"breadcrumb 경로 뒤로가기 back 위치",
+  opts:[
+    {n:"브레드크럼", en:"Breadcrumb", when:"PC, 3단계 이상 깊은 구조", good:["현재 위치 + 상위 어디로든 1번에"], bad:["휴대폰에선 공간 부족"],
+     demo(s){ const path=["홈","한탄강 수계","포천시","한탄강 1지점"]; const d=D(s,""); const draw=n=>{ d.innerHTML=`<div style="font-size:13px">${path.slice(0,n).map((p,i)=>i<n-1?`<a href="#" data-n="${i+1}">${p}</a> › `:`<b>${p}</b>`).join("")}</div><div class="d c" style="top:40px;color:var(--gray)">${path[n-1]} 화면</div>`; $$("a",d).forEach(a=>a.onclick=e=>{e.preventDefault();draw(+a.dataset.n);}); if(n<4){ const b=document.createElement("button"); b.className="b o s"; b.textContent="하위로 들어가기"; b.style.cssText="position:absolute;bottom:14px;left:50%;transform:translateX(-50%)"; b.onclick=()=>draw(n+1); d.appendChild(b);} }; draw(4); }},
+    {n:"뒤로가기 버튼", en:"Back button", when:"휴대폰, 한 단계씩 들어가는 구조", good:["단순, 공간 적음"], bad:["한 번에 여러 단계 위로 못 감","현재 위치 전체를 모름"],
+     demo(s){ const path=["홈","한탄강 수계","포천시","한탄강 1지점"]; let n=4; const d=D(s,`<div class="mini-app"><div class="mini-bar"><button class="ic" id="bk">‹</button><span id="t"></span></div><div class="mini-body d c" id="b" style="color:var(--gray)"></div></div>`,"np");
+       const draw=()=>{ $("#t",d).textContent=path[n-1]; $("#b",d).innerHTML=`${path[n-1]} 화면${n<4?'<button class="b o s" id="in">하위로 들어가기</button>':""}`; $("#bk",d).style.visibility=n>1?"visible":"hidden"; const i=$("#in",d); if(i) i.onclick=()=>{n++;draw();}; };
+       $("#bk",d).onclick=()=>{ if(n>1){n--;draw();} }; draw(); }},
+  ],
+  rule:["PC + 깊은 구조 → 브레드크럼","휴대폰 → 뒤로가기 + 화면 제목","둘 다 써도 됨: 브레드크럼은 '위치', 뒤로가기는 '방금 전'"],
+  rel:["navBar"]
+});
+
+G.push({
+  id:"paging", cat:"nav", title:"페이징 · 무한 스크롤 · 더 불러오기",
+  q:"긴 목록을 <b>어떻게 나눠</b> 보여 줄까?",
+  tags:"pagination infinite scroll load more 페이지 목록",
+  opts:[
+    {n:"페이징", en:"Pagination", when:"찾기·다시 찾아가기 (업무 목록, 검색 결과)", good:["위치 기억 가능","특정 쪽으로 점프"], bad:["다음 쪽마다 클릭"],
+     demo(s){ let p=1; const d=D(s,`<div class="mini-app"><div class="mini-body"><ul class="lst"></ul></div><div class="row" id="pg" style="justify-content:center;padding:6px;border-top:1px solid #eef0f3;gap:3px"></div></div>`,"np");
+       const draw=()=>{ $("ul",d).innerHTML=Array.from({length:5},(_,k)=>`<li>시료 #${(p-1)*5+k+1}</li>`).join(""); $("#pg",d).innerHTML=`<button class="b s" ${p===1?"disabled":""} data-p="${p-1}">‹</button>`+[1,2,3,4,5].map(k=>`<button class="b s ${k===p?"p":""}" data-p="${k}">${k}</button>`).join("")+`<button class="b s" ${p===5?"disabled":""} data-p="${p+1}">›</button>`; $$("#pg button",d).forEach(b=>b.onclick=()=>{p=+b.dataset.p;draw();}); }; draw(); }},
+    {n:"무한 스크롤", en:"Infinite scroll", when:"목적 없이 구경 (사진, 피드)", good:["끊김 없이 계속"], bad:["위치를 잃음","바닥(푸터) 못 감"],
+     demo(s){ let n=0, busy=false; const d=D(s,`<ul class="lst"></ul><div class="mut" style="text-align:center;padding:10px" id="ld"></div>`,"np");
+       const more=()=>{ if(busy||n>=60) return; busy=true; $("#ld",d).innerHTML=`<span class="spin" style="width:16px;height:16px"></span>`; setTimeout(()=>{ $("ul",d).insertAdjacentHTML("beforeend",Array.from({length:8},()=>`<li>시료 #${++n}</li>`).join("")); busy=false; $("#ld",d).textContent=n>=60?"끝":""; },500); };
+       d.onscroll=()=>{ if(d.scrollTop+d.clientHeight>d.scrollHeight-30) more(); }; more(); }},
+    {n:"더 불러오기 버튼", en:"Load more", when:"둘의 중간 (사용자가 원할 때만 더)", good:["흐름 유지 + 통제감"], bad:["점프는 불가"],
+     demo(s){ let n=0; const d=D(s,`<ul class="lst"></ul><div style="text-align:center;padding:10px"><button class="b o s">더 보기</button><div class="mut" id="c"></div></div>`,"np");
+       const more=()=>{ $("ul",d).insertAdjacentHTML("beforeend",Array.from({length:5},()=>`<li>시료 #${++n}</li>`).join("")); $("#c",d).textContent=`${n} / 60건`; if(n>=60) $("button",d).remove(); };
+       $("button",d).onclick=more; more(); }},
+  ],
+  rule:["찾기 → 페이징 (+ 검색·필터)","구경 → 무한 스크롤","애매 → 더 불러오기","업무 데이터 수백 건 → 표 + 필터 + 정렬이 셋 다보다 나음","'총 152건' 같은 전체 개수는 항상 표시"],
+  rel:["listView","filter","search"]
+});
+
+G.push({
+  id:"search", cat:"nav", title:"검색: Enter 검색 · 입력 즉시 검색 · 최근/추천어",
+  q:"검색 결과를 <b>언제</b> 보여 줄까?",
+  tags:"search 검색 instant 자동완성 최근검색어 필터링",
+  opts:[
+    {n:"Enter 검색", en:"Submit search", when:"검색이 무겁거나 서버를 거칠 때", good:["불필요한 요청 없음"], bad:["결과를 보려면 한 단계 더"],
+     demo(s){ const d=D(s,`<div class="row"><input class="in" placeholder="지점 검색"><button class="b p s">검색</button></div><ul class="lst mt"></ul>`);
+       const run=()=>{ const q=$("input",d).value.trim(); $("ul",d).innerHTML=SITES.filter(x=>x.includes(q)).map(x=>`<li>${x}</li>`).join("")||`<li class="mut">결과 없음</li>`; };
+       $("button",d).onclick=run; $("input",d).onkeydown=e=>{ if(e.key==="Enter") run(); }; }},
+    {n:"입력 즉시 검색", en:"Instant filter", when:"화면에 이미 있는 목록 거르기 (수천 건 이하)", good:["가장 빠른 체감","글자마다 결과 확인"], bad:["무거운 검색엔 부적합"],
+     demo(s){ const d=D(s,`<input class="in" placeholder="지점 검색 (치는 대로 거름)"><div class="mut mt" id="c"></div><ul class="lst"></ul>`);
+       const run=()=>{ const q=$("input",d).value.trim(); const r=SITES.filter(x=>x.includes(q)); $("#c",d).textContent=`${r.length} / ${SITES.length}건`; $("ul",d).innerHTML=r.map(x=>`<li>${q?x.replace(q,`<mark>${q}</mark>`):x}</li>`).join(""); };
+       $("input",d).oninput=run; run(); }},
+    {n:"최근·추천 검색어", en:"Recent & suggestions", when:"같은 걸 자주 다시 찾을 때", good:["타이핑 없이 1번에"], bad:["저장·삭제 기능 관리"],
+     demo(s){ let rec=["한탄강 1지점","영평천"]; const d=D(s,`<input class="in" placeholder="검색"><div id="p" class="mt"></div>`);
+       const draw=()=>{ $("#p",d).innerHTML=`<div class="mut">최근 검색</div><div class="row mt" style="flex-wrap:wrap">${rec.map((r,i)=>`<span class="chip">${r}<button data-i="${i}">✕</button></span>`).join("")||'<span class="mut">없음</span>'}</div>`; $$("[data-i]",d).forEach(b=>b.onclick=()=>{rec.splice(+b.dataset.i,1);draw();}); $$(".chip",d).forEach(c=>c.onclick=e=>{ if(e.target.tagName!=="BUTTON"){ $("input",d).value=c.firstChild.textContent; toast(s,c.firstChild.textContent+" 검색"); } }); };
+       $("input",d).onkeydown=e=>{ const v=e.target.value.trim(); if(e.key==="Enter"&&v){ rec=[v,...rec.filter(x=>x!==v)].slice(0,5); draw(); } }; draw(); }},
+  ],
+  rule:["화면 안 목록 거르기 → 입력 즉시","무거운 검색 → Enter (+ 0.3초 쉬면 자동 검색도 가능)","같은 것을 반복해서 찾음 → 최근 검색어","찾은 글자는 <mark>강조</mark>, 결과 개수 표시"],
+  trap:"공백·대소문자·한글 정규화(맥 NFD) 차이로 검색이 안 되는 것. 비교 전 공백 제거·NFC 정규화를 하세요.",
+  rel:["filter","empty","picker"]
+});
+
+G.push({
+  id:"filter", cat:"nav", title:"필터: 칩 · 사이드 패널 · 표 머리글 필터",
+  q:"조건으로 <b>걸러 보기</b>를 어떻게 제공할까?",
+  tags:"filter 필터 조건 facet 거르기",
+  opts:[
+    {n:"필터 칩", en:"Filter chips", when:"조건이 1~2종류, 값이 몇 개", good:["한눈에 켜고 끔"], bad:["조건 종류가 많으면 감당 못함"],
+     demo(s){ const data=SITES.map((n,i)=>({n,st:["좋음","보통","나쁨"][i%3]})); const d=D(s,`<div class="row" style="flex-wrap:wrap">${["좋음","보통","나쁨"].map(x=>`<button class="chip on">${x}</button>`).join("")}</div><ul class="lst mt"></ul>`);
+       const run=()=>{ const on=$$(".chip.on",d).map(c=>c.textContent); $("ul",d).innerHTML=data.filter(x=>on.includes(x.st)).map(x=>`<li><span class="f">${x.n}</span><span class="tag ${x.st==="좋음"?"ok":x.st==="보통"?"wa":"er"}">${x.st}</span></li>`).join("")||'<li class="mut">조건에 맞는 지점 없음</li>'; };
+       $$(".chip",d).forEach(c=>c.onclick=()=>{c.classList.toggle("on");run();}); run(); }},
+    {n:"필터 패널", en:"Filter panel", when:"조건 종류가 많을 때 (기간·지점·항목·상태)", good:["많은 조건을 정리"], bad:["열고 닫는 단계","적용된 조건이 숨을 수 있음 → 칩으로 요약"],
+     demo(s){ const d=D(s,`<div class="row"><button class="b o s" id="o">필터 (2)</button><span class="chip on">2026-03</span><span class="chip on">BOD</span></div><ul class="lst mt">${SITES.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul>`);
+       $("#o",d).onclick=()=>{ const o=overlay(s,"side",`<b>필터</b><label class="lb mt">기간</label><input type="month" class="in" value="2026-03"><label class="lb mt">항목</label><select class="in"><option>BOD</option><option>pH</option></select><label class="lb mt">상태</label><label class="row"><input type="checkbox" checked>좋음</label><label class="row"><input type="checkbox" checked>보통</label><div class="row mt"><button class="b o s f">초기화</button><button class="b p s f">적용</button></div>`); $$("button",o.p).forEach(b=>b.onclick=o.close); }; }},
+    {n:"표 머리글 필터", en:"Column filter", when:"엑셀처럼 표의 열마다 거르기", good:["엑셀 사용자에게 익숙"], bad:["어떤 열이 걸러졌는지 표시 필요"],
+     demo(s){ const data=SITES.map((n,i)=>[n,["수질","대기"][i%2],(1+i*0.6).toFixed(1)]); const d=D(s,`<table class="tbl"><thead><tr><th>지점</th><th>구분 <select id="f" style="font-size:11px"><option>전체</option><option>수질</option><option>대기</option></select></th><th>값</th></tr></thead><tbody></tbody></table>`,"np");
+       const run=()=>{ const f=$("#f",d).value; $("tbody",d).innerHTML=data.filter(r=>f==="전체"||r[1]===f).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`).join(""); }; $("#f",d).onchange=run; run(); }},
+  ],
+  rule:["조건 1~2종 → 칩","조건 많음 → 패널 + 적용된 조건을 칩으로 위에 표시","표 데이터 → 머리글 필터","'필터 모두 해제'와 결과 개수는 항상"],
+  rel:["search","sort","multi"]
+});
+
+G.push({
+  id:"sort", cat:"nav", title:"정렬: 표 머리글 클릭 · 정렬 드롭다운",
+  q:"순서를 <b>바꾸는 방법</b>은?",
+  tags:"sort 정렬 오름차순 내림차순 ordering",
+  opts:[
+    {n:"머리글 클릭", en:"Sortable header", when:"표 (열이 보이는 경우)", good:["열마다 바로 정렬","엑셀처럼 익숙"], bad:["정렬 가능하다는 표시(▲▼) 필요"],
+     demo(s){ let data=SITES.map((n,i)=>[n,+(1+((i*37)%9)*0.4).toFixed(1)]), k=-1, asc=true; const d=D(s,`<table class="tbl"><thead><tr><th class="sort" data-k="0">지점 ↕</th><th class="sort" data-k="1">BOD ↕</th></tr></thead><tbody></tbody></table>`,"np");
+       const draw=()=>{ $("tbody",d).innerHTML=data.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join(""); $$("th",d).forEach(t=>t.textContent=t.textContent.replace(/[↕▲▼]/,+t.dataset.k===k?(asc?"▲":"▼"):"↕")); };
+       $$("th",d).forEach(t=>t.onclick=()=>{ const kk=+t.dataset.k; asc=kk===k?!asc:true; k=kk; data.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*(asc?1:-1)); draw(); }); draw(); }},
+    {n:"정렬 드롭다운", en:"Sort select", when:"카드·목록 (열이 없는 경우)", good:["이름이 분명 ('최신순')"], bad:["클릭 2번"],
+     demo(s){ const data=SITES.map((n,i)=>({n,v:+(1+((i*37)%9)*0.4).toFixed(1),d:`03-${10+i}`})); const d=D(s,`<div class="row" style="justify-content:flex-end"><select class="in" style="width:auto;padding:5px 8px"><option value="d">최신순</option><option value="v">BOD 높은순</option><option value="n">이름순</option></select></div><div class="col mt" id="l"></div>`);
+       const draw=()=>{ const k=$("select",d).value; const r=[...data].sort((a,b)=>k==="n"?a.n.localeCompare(b.n,"ko"):k==="v"?b.v-a.v:b.d.localeCompare(a.d)); $("#l",d).innerHTML=r.slice(0,5).map(x=>`<div class="crd row"><b class="f">${x.n}</b><span class="mut">${x.d}</span><span>${x.v}</span></div>`).join(""); };
+       $("select",d).onchange=draw; draw(); }},
+  ],
+  rule:["표 → 머리글 클릭 (▲▼ 표시)","카드·목록 → 정렬 드롭다운","기본 정렬은 사용자가 가장 자주 원하는 것 (보통 최신순)","한글 이름 정렬은 localeCompare('ko')"],
+  rel:["filter","listView"]
+});
+
+G.push({
+  id:"linkBtn", cat:"nav", title:"링크 · 버튼",
+  q:"누르는 글자를 <b>링크 모양</b>으로 할까, <b>버튼 모양</b>으로 할까?",
+  tags:"link button 링크 버튼 a 태그 의미",
+  opts:[
+    {n:"링크", en:"Link", when:"다른 화면·문서로 <b>이동</b>", good:["문장 안에 자연스럽게","새 탭으로 열기 가능"], bad:["행동(삭제·저장)에 쓰면 헷갈림"],
+     demo(s){ D(s,`<p style="margin:0;font-size:13.5px">측정 기준은 <a href="#" onclick="return false">공정시험기준 문서</a>를 따릅니다. 자세한 내용은 <a href="#" onclick="return false">매뉴얼 3장</a>을 보세요.</p>`); }},
+    {n:"버튼", en:"Button", when:"무언가를 <b>실행</b> (저장·삭제·전송·열기)", good:["누를 수 있다는 게 분명","행동의 무게를 색으로 구분"], bad:["문장 안에 넣기 어색"],
+     demo(s){ const d=D(s,`<div class="row"><button class="b p">저장</button><button class="b o">취소</button><button class="b d">삭제</button></div>`,"c"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent+" 실행")); }},
+  ],
+  rule:["<b>이동</b>하면 링크, <b>실행</b>하면 버튼","HTML에서도 이동은 &lt;a&gt;, 실행은 &lt;button&gt; (키보드·화면낭독기 호환)","링크는 밑줄 또는 확실한 색으로 구분"],
+  rel:["btnLevel"]
+});
+
+G.push({
+  id:"cmdk", cat:"nav", title:"메뉴 찾아가기 · 명령 팔레트 (Ctrl+K)",
+  q:"기능이 많아졌을 때 <b>빨리 찾아 실행</b>하려면?",
+  tags:"command palette 명령 단축키 ctrl+k spotlight 빠른실행",
+  opts:[
+    {n:"메뉴 찾아가기", en:"Menu", when:"처음 쓰는 사람, 기능이 적을 때", good:["무엇이 있는지 둘러볼 수 있음"], bad:["깊이 숨은 기능은 여러 번 클릭"],
+     demo(s){ const d=D(s,`<div class="row"><button class="b o s" id="m">파일 ▾</button><button class="b o s">편집 ▾</button><button class="b o s">보기 ▾</button></div><div class="mut mt">파일 › 내보내기 › 엑셀로…</div>`);
+       $("#m",d).onclick=e=>{ const old=$(".menu",s); if(old) return old.remove(); const m=document.createElement("div"); m.className="menu"; m.style.cssText="left:14px;top:44px"; m.innerHTML=["새로 만들기","열기","내보내기 ›","인쇄"].map(x=>`<button>${x}</button>`).join(""); s.appendChild(m); $$("button",m).forEach(b=>b.onclick=()=>{ if(b.textContent.includes("›")){ m.innerHTML=["엑셀로","CSV로","PDF로"].map(x=>`<button>${x}</button>`).join(""); $$("button",m).forEach(c=>c.onclick=()=>{m.remove();toast(s,c.textContent+" 내보내기");}); } else {m.remove();toast(s,b.textContent);} }); }; }},
+    {n:"명령 팔레트", en:"Command palette", when:"기능이 많고 숙련자가 자주 쓸 때", good:["키보드만으로 아무 기능이나 2초"], bad:["있는지 모르면 못 씀 → 안내 필요"],
+     demo(s){ const cmds=["엑셀로 내보내기","CSV로 내보내기","새 시료 추가","지도 열기","설정 열기","인쇄","다크 모드 전환"]; const d=D(s,`<button class="b o" id="o">🔍 명령 검색… <span class="mut">Ctrl+K</span></button><span class="mut">버튼을 누르거나 이 상자 안에서 Ctrl+K</span>`,"c");
+       const open=()=>{ const o=overlay(s,"mdl",`<input class="in" placeholder="무엇을 할까요? (예: 엑셀)"><ul class="lst mt" style="max-height:120px;overflow:auto"></ul>`); o.p.style.cssText="position:absolute;top:14px;left:8%;width:84%;z-index:41"; const i=$("input",o.p), ul=$("ul",o.p);
+         const run=()=>{ const q=i.value.replace(/\s/g,""); ul.innerHTML=cmds.filter(c=>c.replace(/\s/g,"").includes(q)).map((c,k)=>`<li style="cursor:pointer;padding:6px 8px;${k?"":"background:var(--accent-soft)"}">${c}</li>`).join("")||'<li class="mut">없음</li>'; $$("li",ul).forEach(li=>li.onclick=()=>{o.close();toast(s,li.textContent);}); };
+         i.oninput=run; i.onkeydown=e=>{ if(e.key==="Enter"){ const f=$("li",ul); if(f&&!f.classList.contains("mut")){o.close();toast(s,f.textContent);} } if(e.key==="Escape") o.close(); }; run(); i.focus(); };
+       $("#o",d).onclick=open; s.tabIndex=0; s.onkeydown=e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); open(); } }; }},
+  ],
+  rule:["기본은 메뉴 (둘러보기)","기능 20개 이상 + 매일 쓰는 도구 → 명령 팔레트 추가","팔레트 결과에 단축키도 함께 보여 주면 자연스럽게 학습"],
+  mine:"이 도감도 '/' 키를 누르면 검색창으로, ←/→ 키로 앞뒤 주제를 넘길 수 있습니다.",
+  rel:["navBar","search"]
+});
+
+G.push({
+  id:"header", cat:"nav", title:"머리글: 고정 · 스크롤하면 숨김 · 따라오지 않음",
+  q:"화면을 내릴 때 <b>위쪽 막대(헤더)</b>를 어떻게 할까?",
+  tags:"sticky header 고정 헤더 스크롤 hide on scroll",
+  opts:[
+    {n:"항상 고정", en:"Sticky", when:"헤더에 자주 쓰는 버튼·검색이 있을 때", good:["언제든 메뉴 접근"], bad:["작은 화면에서 공간 차지"],
+     demo(s){ D(s,`<div class="mini-bar" style="position:sticky;top:0;background:#fff;z-index:2">고정 헤더 <button class="b p s" style="margin-left:auto">저장</button></div>${Array.from({length:14},(_,i)=>`<div style="padding:9px 12px;border-bottom:1px solid #eef0f3">내용 ${i+1}</div>`).join("")}`,"np"); }},
+    {n:"내리면 숨고 올리면 나타남", en:"Hide on scroll", when:"읽기 위주 긴 화면 (휴대폰)", good:["읽을 때 넓게","필요하면 살짝 올려서 꺼냄"], bad:["움직임이 산만할 수 있음"],
+     demo(s){ const d=D(s,`<div class="mini-bar hd" style="position:sticky;top:0;background:#fff;z-index:2;transition:transform .25s">숨는 헤더 <button class="b p s" style="margin-left:auto">저장</button></div>${Array.from({length:14},(_,i)=>`<div style="padding:9px 12px;border-bottom:1px solid #eef0f3">내용 ${i+1}</div>`).join("")}`,"np");
+       let last=0; d.onscroll=()=>{ const y=d.scrollTop; $(".hd",d).style.transform=y>last&&y>40?"translateY(-100%)":"none"; last=y; }; }},
+    {n:"따라오지 않음", en:"Static", when:"짧은 화면, 헤더를 다시 볼 일이 적을 때", good:["가장 단순"], bad:["긴 화면에선 메뉴로 돌아가기 번거로움"],
+     demo(s){ D(s,`<div class="mini-bar">일반 헤더 <button class="b p s" style="margin-left:auto">저장</button></div>${Array.from({length:14},(_,i)=>`<div style="padding:9px 12px;border-bottom:1px solid #eef0f3">내용 ${i+1}</div>`).join("")}`,"np"); }},
+  ],
+  rule:["업무 도구 (버튼·검색 자주 씀) → 고정","긴 글 읽기, 휴대폰 → 내리면 숨김","표가 길면 → 표 머리글(열 이름)도 고정"],
+  rel:["navBar","table"]
+});
+
+/* ---- data_ds.js ---- */
+/* ===================== 데이터 표시 ===================== */
+const ROWS = SITES.map((n,i)=>({n, d:`2026-03-${String(10+i).padStart(2,"0")}`, bod:+(1+((i*37)%9)*0.45).toFixed(1), ph:+(7+((i*13)%7)*0.12).toFixed(2), st:["좋음","보통","나쁨","좋음"][i%4]}));
+const stTag = st => `<span class="tag ${st==="좋음"?"ok":st==="보통"?"wa":"er"}">${st}</span>`;
+
+G.push({
+  id:"listView", cat:"ds", title:"표 · 카드 · 리스트",
+  q:"여러 건의 자료를 <b>어떤 모양</b>으로 늘어놓을까?",
+  tags:"table card list grid 목록 보기방식 view",
+  opts:[
+    {n:"표", en:"Table", when:"여러 항목을 <b>비교</b>, 숫자가 많을 때", good:["열 단위 비교·정렬","엑셀과 같은 감각"], bad:["좁은 화면에서 가로 스크롤"],
+     demo(s){ D(s,`<table class="tbl"><thead><tr><th>지점</th><th>채수일</th><th>BOD</th><th>pH</th></tr></thead><tbody>${ROWS.map(r=>`<tr><td>${r.n}</td><td>${r.d.slice(5)}</td><td class="n">${r.bod}</td><td class="n">${r.ph}</td></tr>`).join("")}</tbody></table>`,"np"); }},
+    {n:"카드", en:"Cards", when:"사진·요약이 있는 항목을 <b>훑어보기</b>", good:["시각적","정보 묶음이 분명"], bad:["비교하기 어려움","공간 많이 씀"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ROWS.slice(0,6).map(r=>`<div class="crd"><div style="height:34px;border-radius:6px;background:linear-gradient(135deg,#cfe0ff,#e9f7f1)"></div><b style="font-size:12.5px">${r.n}</b><div class="mut">BOD ${r.bod}</div>${stTag(r.st)}</div>`).join("")}</div>`); }},
+    {n:"리스트", en:"List", when:"휴대폰, 항목당 핵심 정보 1~2줄", good:["좁은 화면에 최적","훑기 쉬움"], bad:["열 비교 불가"],
+     demo(s){ D(s,`<ul class="lst">${ROWS.map(r=>`<li><div class="f"><b style="font-size:13.5px">${r.n}</b><small>${r.d} · BOD ${r.bod}</small></div>${stTag(r.st)}</li>`).join("")}</ul>`,"np"); }},
+  ],
+  rule:["비교·숫자·업무 데이터 → 표","사진·요약 훑기 → 카드","휴대폰 → 리스트","같은 자료를 바꿔 볼 수 있게 '표/카드' 세그먼트 전환을 넣어도 좋음"],
+  mine:"측정 결과는 거의 항상 표가 정답. 현장용 휴대폰 화면에서만 리스트.",
+  rel:["table","paging","sort"]
+});
+
+G.push({
+  id:"carousel", cat:"ds", title:"캐러셀 · 가로 스크롤 · 그리드",
+  q:"카드 여러 장을 <b>좁은 공간</b>에 어떻게 보여 줄까?",
+  tags:"carousel slider 슬라이드 horizontal scroll grid 배너",
+  opts:[
+    {n:"캐러셀", en:"Carousel", when:"대표 배너·공지 몇 장 돌아가며 보여주기", good:["공간 절약","보는 재미"], bad:["2번째부터 거의 안 봄","자동 넘김은 누르려는 순간 바뀜"],
+     demo(s){ let i=0; const C=["#4263eb","#e8590c","#0c8a6a","#7048e8"]; const d=D(s,`<div style="overflow:hidden;border-radius:10px;height:150px"><div class="tr" style="display:flex;transition:transform .4s;height:100%">${C.map((c,k)=>`<div style="flex:0 0 100%;background:${c};color:#fff;padding:14px;display:flex;align-items:flex-end;font-weight:700">공지 ${k+1}</div>`).join("")}</div></div><div class="row mt" style="justify-content:center"><button class="b s" id="p">‹</button><span id="dt" class="mut"></span><button class="b s" id="n">›</button></div>`);
+       const go=k=>{ i=(k+4)%4; $(".tr",d).style.transform=`translateX(-${i*100}%)`; $("#dt",d).textContent=`${i+1} / 4`; }; $("#p",d).onclick=()=>go(i-1); $("#n",d).onclick=()=>go(i+1); go(0); }},
+    {n:"가로 스크롤", en:"Horizontal scroll", when:"비슷한 항목 중 고르기 (휴대폰)", good:["다음 카드가 살짝 보여 '더 있음' 신호"], bad:["PC 마우스 사용자는 잘 모름 → 화살표 보조"],
+     demo(s){ D(s,`<div style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px">${ROWS.map(r=>`<div class="crd" style="flex:0 0 65%;scroll-snap-align:start;height:150px"><b>${r.n}</b><div class="mut">BOD ${r.bod}</div>${stTag(r.st)}</div>`).join("")}</div><div class="mut">Shift+휠 또는 트랙패드로 좌우</div>`); }},
+    {n:"그리드", en:"Grid", when:"PC, 전부 한 번에 보여도 될 때", good:["숨는 것 없음","비교·선택 쉬움"], bad:["세로로 길어짐"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${ROWS.map(r=>`<div class="crd" style="padding:7px;font-size:12px"><b>${r.n}</b><div class="mut">${r.bod}</div></div>`).join("")}</div>`); }},
+  ],
+  rule:["고르기 → 가로 스크롤(휴대폰) / 그리드(PC)","중요한 메시지 1개 → 배너 1장 (캐러셀 아님)","캐러셀은 자동 넘김 끄거나 멈춤 버튼 필수"],
+  rel:["listView"]
+});
+
+G.push({
+  id:"accordion", cat:"ds", title:"아코디언 · 더보기 · 전부 펼침",
+  q:"긴 내용을 <b>접어 둘까, 펼쳐 둘까?</b>",
+  tags:"accordion collapse 더보기 show more 접기 펼치기 faq",
+  opts:[
+    {n:"아코디언", en:"Accordion", when:"제목만 보고 고르는 독립 항목 (FAQ, 설정 묶음)", good:["구조가 한눈에","스크롤 짧음"], bad:["여러 개 비교하며 보기 불편","Ctrl+F가 숨은 글을 못 찾음"],
+     demo(s){ const F=[["보관 온도는?","4℃ 이하 냉장, 얼지 않게."],["병은 몇 개?","항목별로 다르며 예비 1~2개."],["라벨에 적을 것?","지점·일시·채수자·보존제."],["깨지면?","기록 후 재채수."]];
+       const d=D(s,F.map(f=>`<div style="border-bottom:1px solid #eef0f3"><button style="width:100%;text-align:left;border:0;background:none;padding:9px 4px;font-weight:600;display:flex"><span class="f">${f[0]}</span><span class="ar">⌄</span></button><div class="mut" style="display:none;padding:0 4px 9px">${f[1]}</div></div>`).join(""));
+       $$("button",d).forEach(b=>b.onclick=()=>{ const a=b.nextElementSibling, o=a.style.display==="none"; a.style.display=o?"block":"none"; $(".ar",b).textContent=o?"⌃":"⌄"; }); }},
+    {n:"더보기", en:"Show more", when:"이어지는 한 덩어리 글, 리뷰·댓글 미리보기", good:["읽을지 말지 고르게 함"], bad:["뒤에 무엇이 있는지 모름"],
+     demo(s){ const d=D(s,`<b>한탄강 1지점 설명</b><p class="mut cl" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0">한탄강 본류 상류에 위치한 측정 지점으로, 2015년부터 매월 1회 채수하고 있다. 주변에 농경지와 소규모 축사가 있어 강우 후 영양염류 농도가 높아지는 경향이 있다. 2024년 상류 공사 이후 탁도 변동이 커졌으며, 2026년부터 주 1회로 측정 빈도를 늘렸다. 접근로는 포장도로 끝 주차장에서 도보 5분이다.</p><button class="b t s">더보기 ⌄</button>`);
+       $("button",d).onclick=e=>{ const p=$(".cl",d), c=p.style.webkitLineClamp!=="unset"; p.style.webkitLineClamp=c?"unset":"3"; e.target.textContent=c?"접기 ⌃":"더보기 ⌄"; }; }},
+    {n:"전부 펼침", en:"Expanded", when:"내용이 짧거나, 모두 꼭 읽어야 할 때", good:["숨는 것 없음","검색·인쇄 OK"], bad:["길면 스크롤 많음"],
+     demo(s){ D(s,[["보관 온도는?","4℃ 이하 냉장, 얼지 않게."],["병은 몇 개?","항목별로 다르며 예비 1~2개."],["라벨에 적을 것?","지점·일시·채수자·보존제."],["깨지면?","기록 후 재채수."]].map(f=>`<div style="margin-bottom:8px"><b>${f[0]}</b><div class="mut">${f[1]}</div></div>`).join("")); }},
+  ],
+  rule:["독립 항목, 제목으로 고름 → 아코디언","이어진 긴 글 → 더보기","짧거나 꼭 읽어야 함 → 펼쳐 두기 (숨길수록 덜 읽힘)"],
+  rel:["tabsPage","overlay"]
+});
+
+G.push({
+  id:"statusMark", cat:"ds", title:"상태 표시: 글자 태그 · 점 · 아이콘 · 행 색칠",
+  q:"'좋음/주의/나쁨' 같은 <b>상태</b>를 어떻게 표시할까?",
+  tags:"status badge tag dot 상태 색상 신호등 조건부서식",
+  opts:[
+    {n:"글자 태그", en:"Status tag", when:"상태 이름이 중요할 때 (기본)", good:["읽으면 바로 앎","색약도 OK"], bad:["공간 조금 씀"],
+     demo(s){ D(s,`<ul class="lst">${ROWS.slice(0,6).map(r=>`<li><span class="f">${r.n}</span>${stTag(r.st)}</li>`).join("")}</ul>`,"np"); }},
+    {n:"점", en:"Status dot", when:"공간이 좁고 범례가 있을 때", good:["매우 작음"], bad:["색만으로는 색약 사용자 구분 불가"],
+     demo(s){ D(s,`<ul class="lst">${ROWS.slice(0,6).map(r=>`<li><span class="dot" style="background:${r.st==="좋음"?"var(--ok)":r.st==="보통"?"var(--warn)":"var(--danger)"}"></span><span class="f">${r.n}</span></li>`).join("")}</ul><div class="mut" style="padding:6px 10px">● 좋음 ● 보통 ● 나쁨 (범례)</div>`,"np"); }},
+    {n:"아이콘 + 글자", en:"Icon + text", when:"경고·오류처럼 눈에 띄어야 할 때", good:["모양+색+글자 3중 신호"], bad:["많으면 산만"],
+     demo(s){ D(s,`<ul class="lst">${ROWS.slice(0,6).map(r=>`<li><span class="f">${r.n}</span><span style="color:${r.st==="좋음"?"var(--ok)":r.st==="보통"?"#a37400":"var(--danger)"};font-size:12.5px;font-weight:600">${r.st==="좋음"?"✓":r.st==="보통"?"!":"✕"} ${r.st}</span></li>`).join("")}</ul>`,"np"); }},
+    {n:"행 색칠", en:"Row highlight", when:"표에서 '문제 있는 행'만 튀게 (엑셀 조건부 서식)", good:["많은 행 중 예외를 바로 찾음"], bad:["모든 행을 칠하면 의미 없음"],
+     demo(s){ D(s,`<table class="tbl"><thead><tr><th>지점</th><th>BOD</th><th>비고</th></tr></thead><tbody>${ROWS.map(r=>`<tr style="background:${r.bod>3?"var(--danger-soft)":r.bod>2.5?"var(--warn-soft)":"#fff"}"><td>${r.n}</td><td class="n">${r.bod}</td><td>${r.bod>3?"기준 초과":r.bod>2.5?"확인 필요":""}</td></tr>`).join("")}</tbody></table>`,"np"); }},
+  ],
+  rule:["기본 → 글자 태그","색만 쓰지 말고 글자·모양을 함께 (색약 약 5%)","표에서는 예외만 행 색칠, 정상은 무색","색 의미 통일: 노랑=확인 필요, 회색=중복, 빨강=실패, 연녹색=완료 (이 프로젝트 규칙)"],
+  rel:["colorOnly","status","table"]
+});
+
+G.push({
+  id:"kpi", cat:"ds", title:"핵심 숫자: 숫자 카드 · 표 · 작은 그래프",
+  q:"가장 중요한 숫자(이번 달 건수, 평균 등)를 <b>어떻게 보여 줄까?</b>",
+  tags:"kpi dashboard 대시보드 숫자 sparkline 지표 요약",
+  opts:[
+    {n:"숫자 카드", en:"KPI card", when:"대시보드 첫 화면, 3~5개 핵심 숫자", good:["한눈에 들어옴","변화량(▲▼) 함께"], bad:["많으면 다 안 읽힘"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[["이번 달 채수","48건","▲ 6"],["기준 초과","3건","▼ 2"],["평균 BOD","1.9","▲ 0.2"],["미입력","5건","—"]].map(k=>`<div class="crd"><div class="mut">${k[0]}</div><b style="font-size:22px">${k[1]}</b><div style="font-size:12px;color:${k[2].includes("▲")?"var(--danger)":k[2].includes("▼")?"var(--ok)":"var(--gray)"}">${k[2]} 전월 대비</div></div>`).join("")}</div>`); }},
+    {n:"표 안 숫자", en:"Table", when:"숫자를 서로 비교·확인", good:["정확","많은 숫자 가능"], bad:["어떤 게 중요한지 안 튐"],
+     demo(s){ D(s,`<table class="tbl"><tbody>${[["이번 달 채수","48건"],["기준 초과","3건"],["평균 BOD","1.9 mg/L"],["미입력","5건"]].map(k=>`<tr><td>${k[0]}</td><td class="n">${k[1]}</td></tr>`).join("")}</tbody></table>`,"np"); }},
+    {n:"숫자 + 작은 그래프", en:"Sparkline", when:"추세가 중요할 때", good:["값 + 흐름을 동시에"], bad:["정확한 값 읽기는 어려움"],
+     demo(s){ const v=[1.4,1.6,1.5,1.9,2.2,1.8,1.9,2.4,2.1,1.9]; const pts=v.map((x,i)=>`${i*20},${50-(x-1.2)*35}`).join(" ");
+       D(s,`<div class="crd"><div class="mut">평균 BOD (최근 10개월)</div><div class="row"><b style="font-size:26px">1.9</b><svg viewBox="0 0 180 54" style="width:150px;height:50px"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="180" cy="${50-(1.9-1.2)*35}" r="3" fill="var(--accent)"/></svg></div><div class="mut">최고 2.4 (8월) · 최저 1.4 (1월)</div></div>`); }},
+  ],
+  rule:["첫 화면 요약 → 숫자 카드 3~5개 (+ 전월 대비)","추세가 중요 → 작은 그래프 곁들이기","정확한 비교 → 표","숫자엔 항상 단위와 기준 시점"],
+  rel:["chart","numFmt"]
+});
+
+G.push({
+  id:"table", cat:"ds", title:"표 밀도: 여유 · 촘촘 · 줄무늬",
+  q:"표의 <b>줄 간격과 구분</b>을 어떻게 할까?",
+  tags:"table density 표 행간격 zebra stripe 줄무늬 compact",
+  opts:[
+    {n:"여유 있게", en:"Comfortable", when:"행이 적고 읽기 위주", good:["눈이 편함"], bad:["한 화면에 적게 보임"],
+     demo(s){ D(s,`<table class="tbl" style="font-size:13px">${ROWS.slice(0,5).map(r=>`<tr><td style="padding:12px 10px">${r.n}</td><td class="n" style="padding:12px 10px">${r.bod}</td></tr>`).join("")}</table>`,"np"); }},
+    {n:"촘촘하게", en:"Compact", when:"행이 많고 훑어 비교 (업무 데이터)", good:["한 화면에 많이"], bad:["오래 보면 피곤","줄을 잘못 따라감"],
+     demo(s){ D(s,`<table class="tbl" style="font-size:12px">${ROWS.concat(ROWS).map(r=>`<tr><td style="padding:3px 8px">${r.n}</td><td style="padding:3px 8px">${r.d}</td><td class="n" style="padding:3px 8px">${r.bod}</td><td class="n" style="padding:3px 8px">${r.ph}</td></tr>`).join("")}</table>`,"np"); }},
+    {n:"줄무늬", en:"Zebra stripes", when:"열이 많아 가로로 줄을 따라가야 할 때", good:["줄 따라가기 쉬움"], bad:["행 색칠(상태 표시)과 겹치면 혼란"],
+     demo(s){ D(s,`<table class="tbl" style="font-size:12px">${ROWS.concat(ROWS).map((r,i)=>`<tr style="background:${i%2?"#f4f6fa":"#fff"}"><td style="padding:4px 8px">${r.n}</td><td style="padding:4px 8px">${r.d}</td><td class="n" style="padding:4px 8px">${r.bod}</td><td class="n" style="padding:4px 8px">${r.ph}</td></tr>`).join("")}</table>`,"np"); }},
+  ],
+  rule:["업무 데이터 → 촘촘 + 마우스 올린 행 강조","열 많음 → 줄무늬 또는 행 강조","숫자 열은 오른쪽 정렬, 글자는 왼쪽","머리글 고정은 거의 항상"],
+  mine:"엑셀 출력 규칙(머리글 고정·자동 필터)을 HTML 표에도 똑같이 적용하면 동료가 헷갈리지 않습니다.",
+  rel:["listView","statusMark","sort"]
+});
+
+G.push({
+  id:"timeline", cat:"ds", title:"이력: 타임라인 · 표",
+  q:"변경 이력·처리 과정을 <b>어떻게</b> 보여 줄까?",
+  tags:"timeline history 이력 로그 변경 기록 활동",
+  opts:[
+    {n:"타임라인", en:"Timeline", when:"순서·흐름이 중요한 기록 (처리 과정, 활동)", good:["흐름이 보임","사람·사건 중심"], bad:["많으면 길어짐","비교·검색 약함"],
+     demo(s){ D(s,[["03-17 09:12","홍길동","채수 완료"],["03-17 14:30","김분석","BOD 분석 시작"],["03-19 10:05","김분석","결과 입력 (1.8)"],["03-20 16:40","이팀장","검토 승인"]].map((e,i)=>`<div class="row" style="align-items:flex-start;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><span class="dot" style="background:${i===3?"var(--ok)":"var(--accent)"};width:10px;height:10px"></span>${i<3?'<span style="width:2px;height:34px;background:#e1e4ea"></span>':""}</div><div style="margin-top:-4px"><b style="font-size:13px">${e[2]}</b><div class="mut">${e[0]} · ${e[1]}</div></div></div>`).join("")); }},
+    {n:"표", en:"Table log", when:"많은 기록을 거르고 검색", good:["정렬·필터·엑셀 내보내기"], bad:["흐름은 덜 보임"],
+     demo(s){ D(s,`<table class="tbl"><thead><tr><th>일시</th><th>담당</th><th>내용</th></tr></thead><tbody>${[["03-17 09:12","홍길동","채수 완료"],["03-17 14:30","김분석","분석 시작"],["03-19 10:05","김분석","결과 입력"],["03-20 16:40","이팀장","승인"]].map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join("")}</tbody></table>`,"np"); }},
+  ],
+  rule:["한 건의 처리 흐름 → 타임라인","여러 건 기록 관리 → 표","최근 것이 위 (보통)"],
+  rel:["listView","relTime"]
+});
+
+G.push({
+  id:"relTime", cat:"ds", title:"시간 표기: 상대 시간 · 절대 시간",
+  q:"'3분 전'으로 쓸까, '2026-03-17 14:30'으로 쓸까?",
+  tags:"time date 시간 날짜 표기 상대시간 relative",
+  opts:[
+    {n:"상대 시간", en:"Relative", when:"최근 활동 (메시지, 알림)", good:["얼마나 됐는지 바로 앎"], bad:["정확한 시점 모름","캡처·인쇄하면 의미가 바뀜"],
+     demo(s){ D(s,`<ul class="lst">${[["저장됨","방금"],["시료 3 수정","5분 전"],["사진 추가","2시간 전"],["보고서 생성","어제"]].map(e=>`<li><span class="f">${e[0]}</span><span class="mut">${e[1]}</span></li>`).join("")}</ul>`,"np"); }},
+    {n:"절대 시간", en:"Absolute", when:"기록·공문·측정 데이터", good:["정확","캡처해도 의미 유지"], bad:["'지금부터 얼마나'는 계산해야"],
+     demo(s){ D(s,`<ul class="lst">${[["저장됨","2026-03-17 14:30"],["시료 3 수정","2026-03-17 14:25"],["사진 추가","2026-03-17 12:31"],["보고서 생성","2026-03-16 17:02"]].map(e=>`<li><span class="f">${e[0]}</span><span class="mut">${e[1]}</span></li>`).join("")}</ul>`,"np"); }},
+    {n:"둘 다 (마우스 올리면)", en:"Relative + title", when:"최근성 + 정확성 모두 필요", good:["평소엔 짧게, 필요하면 정확히"], bad:["휴대폰은 마우스 올리기 없음"],
+     demo(s){ D(s,`<ul class="lst">${[["저장됨","방금","14:30"],["시료 3 수정","5분 전","14:25"],["보고서 생성","어제","03-16 17:02"]].map(e=>`<li><span class="f">${e[0]}</span><span class="mut" title="2026-${e[2]}" style="border-bottom:1px dotted">${e[1]}</span></li>`).join("")}</ul><div class="mut" style="padding:8px 10px">시간에 마우스를 올려 보세요</div>`,"np"); }},
+  ],
+  rule:["업무 기록·측정 데이터 → 절대 시간 (YYYY-MM-DD HH:mm)","알림·최근 활동 → 상대 시간 (+ 마우스 올리면 절대 시간)","하루 넘으면 상대 시간 대신 날짜"],
+  rel:["timeline","numFmt"]
+});
+
+G.push({
+  id:"truncate", cat:"ds", title:"긴 글자: 말줄임(…) · 줄바꿈 · 고정 폭",
+  q:"표나 목록 칸에 <b>긴 글자</b>가 들어가면?",
+  tags:"truncate ellipsis 말줄임 줄바꿈 wrap overflow 긴 텍스트",
+  opts:[
+    {n:"말줄임 …", en:"Ellipsis", when:"줄 높이를 일정하게 유지해야 하는 목록", good:["깔끔, 줄 맞음"], bad:["중요한 뒷부분이 잘림 → 마우스 올리면 전체 보여주기"],
+     demo(s){ D(s,`<ul class="lst">${["한탄강 1지점 상류 300m 지점 (공사 구간 인근)","영평천 상류","차탄천 하류 합류부 직전 교량 아래 우안"].map(t=>`<li><span class="f" title="${t}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span><span class="mut">1.8</span></li>`).join("")}</ul>`,"np"); }},
+    {n:"줄바꿈", en:"Wrap", when:"전체 내용을 다 읽어야 할 때", good:["정보 손실 없음"], bad:["행 높이가 들쭉날쭉"],
+     demo(s){ D(s,`<ul class="lst">${["한탄강 1지점 상류 300m 지점 (공사 구간 인근)","영평천 상류","차탄천 하류 합류부 직전 교량 아래 우안"].map(t=>`<li><span class="f">${t}</span><span class="mut">1.8</span></li>`).join("")}</ul>`,"np"); }},
+    {n:"가운데 말줄임", en:"Middle ellipsis", when:"파일명처럼 끝부분(확장자·번호)이 중요할 때", good:["앞뒤 모두 보임"], bad:["직접 구현 필요"],
+     demo(s){ const mid=t=>t.length>22?t.slice(0,11)+"…"+t.slice(-9):t; D(s,`<ul class="lst">${["2026_한탄강_수질측정_결과_최종_v3.xlsx","2026_한탄강_수질측정_결과_최종_v4.xlsx","사진.jpg"].map(t=>`<li title="${t}"><span class="f">${mid(t)}</span></li>`).join("")}</ul><div class="mut" style="padding:8px 10px">끝을 자르면 v3/v4 구분이 안 됨</div>`,"np"); }},
+  ],
+  rule:["목록 → 말줄임 + 마우스 올리면 전체 (title)","꼭 읽어야 함 → 줄바꿈","파일명 → 가운데 말줄임","잘린 값으로 검색·엑셀 출력하지 않도록 원본은 보존"],
+  rel:["table","listView"]
+});
+
+G.push({
+  id:"numFmt", cat:"ds", title:"숫자 표기: 원값 · 천 단위 쉼표 + 단위 · 축약",
+  q:"큰 숫자·소수를 <b>어떻게 적을까?</b>",
+  tags:"number format 숫자 서식 쉼표 단위 소수점 축약 반올림",
+  opts:[
+    {n:"원값 그대로", en:"Raw", when:"(내부 계산용)", good:["정확"], bad:["1234567.891 → 읽기 어려움"],
+     demo(s){ D(s,`<table class="tbl"><tbody>${[["유량",1234567.891],["BOD",1.8333333],["예산",48500000]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("")}</tbody></table>`,"np"); }},
+    {n:"쉼표 + 자릿수 + 단위", en:"Formatted", when:"업무 표·보고서 (기본)", good:["읽기 쉬움, 오해 없음"], bad:[],
+     demo(s){ D(s,`<table class="tbl"><tbody>${[["유량",1234567.891,1,"㎥/일"],["BOD",1.8333333,1,"mg/L"],["예산",48500000,0,"원"]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toLocaleString("ko-KR",{minimumFractionDigits:r[2],maximumFractionDigits:r[2]})} <span class="mut">${r[3]}</span></td></tr>`).join("")}</tbody></table>`,"np"); }},
+    {n:"축약", en:"Abbreviated", when:"대시보드 숫자 카드, 대략만 알면 될 때", good:["짧고 한눈에"], bad:["정확한 값이 아님 → 마우스 올리면 원값"],
+     demo(s){ D(s,`<div class="row" style="gap:16px;justify-content:center;height:100%">${[["유량","123.5만","㎥/일"],["예산","4,850만","원"]].map(k=>`<div class="crd" style="text-align:center"><div class="mut">${k[0]}</div><b style="font-size:24px">${k[1]}</b><div class="mut">${k[2]}</div></div>`).join("")}</div>`); }},
+  ],
+  rule:["표·보고서 → 천 단위 쉼표 + 항목별 정해진 소수 자릿수 + 단위","같은 열은 같은 자릿수 (1.8 / 1.80 섞지 않기)","축약은 카드·그래프 축에만","표시만 반올림하고 계산·저장은 원값"],
+  trap:"정량한계 미만 값('<0.5')이나 '불검출'을 0으로 바꿔 표시하는 것. 원래 표기를 보존하세요.",
+  rel:["kpi","table"]
+});
+
+G.push({
+  id:"chart", cat:"ds", title:"그래프 고르기: 막대 · 선 · 원",
+  q:"숫자를 그림으로 보여 줄 때 <b>어떤 그래프</b>?",
+  tags:"chart graph 그래프 차트 막대 선 원 파이 bar line pie",
+  opts:[
+    {n:"막대", en:"Bar", when:"항목끼리 크기 비교 (지점별 BOD)", good:["가장 정확히 비교됨"], bad:["시간 흐름엔 선이 더 나음"],
+     demo(s){ const r=ROWS.slice(0,6); D(s,`<div class="col" style="gap:5px">${r.map(x=>`<div class="row" style="gap:6px"><span style="width:76px;font-size:11.5px;text-align:right;flex:none">${x.n}</span><div style="flex:1;background:#eef0f3;border-radius:4px;height:16px"><div style="width:${x.bod/4.6*100}%;height:100%;background:var(--accent);border-radius:4px"></div></div><span style="font-size:11.5px;width:24px">${x.bod}</span></div>`).join("")}</div>`); }},
+    {n:"선", en:"Line", when:"시간에 따른 변화 (월별 추세)", good:["흐름·증감이 잘 보임"], bad:["항목이 많으면 선이 엉킴"],
+     demo(s){ const v=[1.4,1.6,1.5,1.9,2.2,1.8,1.9,2.4,2.1,1.9,1.7,1.6]; const pts=v.map((x,i)=>`${20+i*20},${170-(x-1)*90}`).join(" ");
+       D(s,`<svg viewBox="0 0 260 190" style="width:100%;height:100%"><line x1="20" y1="170" x2="250" y2="170" stroke="#ccd"/>${[1,1.5,2,2.5].map(y=>`<text x="2" y="${174-(y-1)*90}" font-size="9" fill="#889">${y}</text><line x1="20" x2="250" y1="${170-(y-1)*90}" y2="${170-(y-1)*90}" stroke="#eef"/>`).join("")}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${v.map((x,i)=>`<circle cx="${20+i*20}" cy="${170-(x-1)*90}" r="2.5" fill="var(--accent)"/>`).join("")}<text x="20" y="185" font-size="9" fill="#889">1월</text><text x="230" y="185" font-size="9" fill="#889">12월</text></svg>`,"np"); }},
+    {n:"원 (파이)", en:"Pie / Donut", when:"전체 중 비율, 조각 2~4개", good:["'전체 중 얼마' 직관적"], bad:["조각이 많거나 비슷하면 비교 불가 → 막대로"],
+     demo(s){ const p=[["좋음",58,"var(--ok)"],["보통",30,"var(--warn)"],["나쁨",12,"var(--danger)"]]; let a=0; const arcs=p.map(x=>{ const s0=a, e=a+x[1]/100*Math.PI*2; a=e; const L=e-s0>Math.PI?1:0; return `<path d="M${70+56*Math.sin(s0)},${70-56*Math.cos(s0)} A56,56 0 ${L} 1 ${70+56*Math.sin(e)},${70-56*Math.cos(e)}" stroke="${x[2]}" stroke-width="22" fill="none"/>`; }).join("");
+       D(s,`<div class="row" style="height:100%;justify-content:center;gap:14px"><svg viewBox="0 0 140 140" style="width:140px;height:140px">${arcs}<text x="70" y="75" text-anchor="middle" font-size="16" font-weight="700">48건</text></svg><div>${p.map(x=>`<div class="row" style="font-size:12.5px"><span class="dot" style="background:${x[2]}"></span>${x[0]} ${x[1]}%</div>`).join("")}</div></div>`); }},
+  ],
+  rule:["항목 비교 → 막대 (가로 막대는 이름이 길 때)","시간 변화 → 선","전체 중 비율, 2~4조각 → 도넛, 그 이상 → 막대","그래프 제목은 '결론'으로 ('8월 BOD 최고')","3D·그림자 효과는 왜곡이라 쓰지 않기"],
+  rel:["kpi","numFmt","colorOnly"]
+});
+
+G.push({
+  id:"progress", cat:"ds", title:"진행 표시: 진행바 · 단계 표시 · 체크리스트",
+  q:"여러 단계짜리 일에서 <b>지금 어디쯤인지</b> 어떻게 알릴까?",
+  tags:"progress stepper wizard 단계 진행 체크리스트 온보딩",
+  opts:[
+    {n:"진행바", en:"Progress bar", when:"단계 수가 많거나 바뀜, 기다림", good:["양을 직관적으로"], bad:["각 단계가 무엇인지 모름"],
+     demo(s){ let k=1; const d=D(s,`<div class="mut" id="t"></div><div class="pb mt"><i></i></div><button class="b p s mt">다음</button>`,"c"); const up=()=>{ $("i",d).style.width=k/5*100+"%"; $("#t",d).textContent=`${k} / 5 단계 · ${k*20}%`; }; $("button",d).onclick=()=>{ k=k%5+1; up(); }; up(); }},
+    {n:"단계 표시", en:"Stepper", when:"3~6단계의 신청·등록 절차", good:["단계 이름이 보임","지난 단계로 바로 이동"], bad:["7단계 이상은 비좁음"],
+     demo(s){ const n=["기본","시료","항목","확인"]; let k=1; const d=D(s,`<div class="row" id="st" style="gap:0"></div><div class="mt d c" style="position:relative;height:110px" id="c"></div>`);
+       const draw=()=>{ $("#st",d).innerHTML=n.map((x,i)=>`<button data-i="${i}" style="flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;gap:3px;color:${i<=k?"var(--accent)":"var(--gray)"};font-weight:${i===k?700:400}" ${i<k?"":"disabled"}><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:${i<k?"var(--c2)":i===k?"var(--accent)":"#e6e9ee"};color:${i<=k?"#fff":"var(--gray)"};font-weight:700">${i<k?"✓":i+1}</span>${x}</button>`).join(""); $("#c",d).innerHTML=`<b>${n[k]}</b> 단계 화면<button class="b p s">${k===3?"제출":"다음"}</button>`; $("#c button",d).onclick=()=>{ if(k<3){k++;draw();} else toast(s,"제출됨"); }; $$("#st button",d).forEach(b=>b.onclick=()=>{k=+b.dataset.i;draw();}); };
+       draw(); }},
+    {n:"체크리스트", en:"Checklist", when:"순서가 자유로운 준비 작업 (처음 설정하기)", good:["남은 일을 분명히","순서 강요 없음"], bad:["순서가 중요하면 부적합"],
+     demo(s){ const t=["지점 목록 불러오기","담당자 지정","기준값 확인","첫 시료 등록"]; const d=D(s,`<div class="mut" id="c"></div><div class="pb mt"><i></i></div>${t.map((x,i)=>`<label class="row" style="padding:6px 0"><input type="checkbox" ${i<1?"checked":""}> ${x}</label>`).join("")}`);
+       const up=()=>{ const n=$$("input:checked",d).length; $("#c",d).textContent=`준비 ${n} / ${t.length}`; $("i",d).style.width=n/t.length*100+"%"; }; $$("input",d).forEach(i=>i.onchange=up); up(); }},
+  ],
+  rule:["기다림·단계 수 많음 → 진행바","3~6단계 입력 절차 → 단계 표시","순서 자유 준비 작업 → 체크리스트","어떤 방식이든 '몇 개 중 몇 번째'를 숫자로도"],
+  rel:["loading","formLen"]
+});
+
+/* ---- data_act.js ---- */
+/* ===================== 행동·버튼 ===================== */
+const listHTML = (n=8, extra=()=>"") => `<ul class="lst">${SITES.slice(0,n).map((x,i)=>`<li data-i="${i}"><span class="f">${x}<small>2026-03-${10+i}</small></span>${extra(x,i)}</li>`).join("")}</ul>`;
+
+G.push({
+  id:"fabPos", cat:"act", title:"주요 버튼 위치: 플로팅 · 하단 고정 · 상단 오른쪽",
+  q:"화면에서 <b>가장 중요한 버튼 하나</b>를 어디에 둘까?",
+  tags:"fab floating action button 하단고정 bottom cta 주요버튼 위치",
+  opts:[
+    {n:"플로팅 (FAB)", en:"Floating action button", when:"목록·지도를 보다가 가끔 하는 대표 행동", good:["공간 거의 안 씀"], bad:["내용 일부를 가림","아이콘만이면 뜻이 애매"],
+     demo(s){ const d=D(s,`<div class="mini-app"><div class="mini-bar">시료 목록</div><div class="mini-body">${listHTML(8,()=>`<button class="ic">${ICON.more}</button>`)}</div><button class="b p" style="position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:16px;font-size:22px;box-shadow:0 4px 12px rgba(53,99,233,.4)">＋</button></div>`,"np"); $(".b.p",d).onclick=()=>toast(s,"새 시료 등록"); }},
+    {n:"하단 고정", en:"Sticky bottom bar", when:"화면 목적 자체가 그 버튼 (제출·다음·결제)", good:["항상 같은 자리, 글자로 분명"], bad:["화면 높이를 계속 차지"],
+     demo(s){ const d=D(s,`<div class="mini-app"><div class="mini-bar">시료 등록</div><div class="mini-body" style="padding:10px">${["지점","채수일","수온","pH","메모"].map(n=>`<label class="lb mt">${n}</label><input class="in">`).join("")}</div><div style="padding:8px 10px;border-top:1px solid #eef0f3"><button class="b p w">등록하기</button></div></div>`,"np"); $(".b.p",d).onclick=()=>toast(s,"등록됨"); }},
+    {n:"상단 오른쪽", en:"Top-right action", when:"PC 화면, 제목 옆 '새로 만들기'", good:["PC에서 시선 흐름(왼→오)과 맞음"], bad:["휴대폰에선 엄지가 안 닿음"],
+     demo(s){ const d=D(s,`<div class="mini-app"><div class="mini-bar"><span class="f">시료 목록</span><button class="b p s">＋ 새 시료</button></div><div class="mini-body">${listHTML(8)}</div></div>`,"np"); $(".b.p",d).onclick=()=>toast(s,"새 시료 등록"); }},
+  ],
+  rule:["폼·절차의 마지막 버튼 → 하단 고정 (휴대폰) / 폼 끝 (PC)","목록·지도 위 대표 행동 → 플로팅 (휴대폰)","PC 관리 화면 → 제목 줄 오른쪽","FAB를 쓰면 목록 끝에 여백을 둬서 마지막 항목을 가리지 않기"],
+  rel:["btnLevel","navBar"]
+});
+
+G.push({
+  id:"btnLevel", cat:"act", title:"버튼 위계: 모두 강조 · 주/보조/텍스트 구분",
+  q:"버튼이 여러 개일 때 <b>무엇을 눈에 띄게</b> 할까?",
+  tags:"button hierarchy primary secondary 강조 버튼 색 cta",
+  opts:[
+    {n:"모두 강조", en:"All primary", when:"(피하세요)", good:[], bad:["무엇을 눌러야 할지 모름","위험한 버튼도 같은 무게"],
+     demo(s){ D(s,`<div class="col" style="width:80%"><b>보고서를 만들까요?</b><div class="row" style="flex-wrap:wrap"><button class="b p">미리보기</button><button class="b p">엑셀 저장</button><button class="b p">취소</button><button class="b p">초기화</button></div></div>`,"c"); }},
+    {n:"주/보조/텍스트", en:"Primary/Secondary/Tertiary", when:"항상 (화면당 주 버튼 1개)", good:["다음 행동이 바로 보임","위험 행동은 따로 구분"], bad:[],
+     demo(s){ const d=D(s,`<div class="col" style="width:80%"><b>보고서를 만들까요?</b><div class="row" style="flex-wrap:wrap"><button class="b t">초기화</button><span class="f"></span><button class="b o">미리보기</button><button class="b p">엑셀 저장</button></div></div>`,"c"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent)); }},
+  ],
+  rule:["화면(영역)당 주 버튼(색 채움) <b>1개</b>","나머지는 테두리(보조) 또는 글자(텍스트) 버튼","삭제처럼 위험한 건 빨강, 단 주 버튼 자리에 두지 않기","버튼 글자는 동사로 ('확인' 대신 '엑셀 저장')"],
+  rel:["btnOrder","linkBtn","danger"]
+});
+
+G.push({
+  id:"btnOrder", cat:"act", title:"대화상자 버튼 순서: [확인][취소] · [취소][확인]",
+  q:"두 버튼을 <b>어떤 순서</b>로 놓을까?",
+  tags:"button order 버튼 순서 확인 취소 windows mac",
+  opts:[
+    {n:"[확인] [취소]", en:"Windows style", when:"Windows 프로그램 관례", good:["Windows 사용자에게 익숙"], bad:["웹·휴대폰 관례와 반대"],
+     demo(s){ const d=D(s,`<button class="b o">닫기 시도</button>`,"c"); $("button",d).onclick=()=>modal(s,"저장하지 않고 닫을까요?","변경 내용이 사라집니다.",[{t:"닫기",k:"d"},{t:"취소"}]); }},
+    {n:"[취소] [확인]", en:"Web / macOS style", when:"웹·휴대폰 앱 (요즘 대부분)", good:["'다음으로 가는 버튼은 오른쪽' 흐름","주 버튼이 오른쪽 끝에 고정"], bad:[],
+     demo(s){ const d=D(s,`<button class="b o">닫기 시도</button>`,"c"); $("button",d).onclick=()=>modal(s,"저장하지 않고 닫을까요?","변경 내용이 사라집니다.",[{t:"취소"},{t:"닫기",k:"d"}]); }},
+  ],
+  rule:["<b>한 프로그램 안에서는 한 가지로 통일</b>하는 게 순서보다 중요","웹 HTML 도구 → [취소] [실행] (오른쪽이 주 버튼)","버튼 글자를 '확인' 대신 '닫기', '삭제'처럼 구체적으로 쓰면 순서 혼동이 줄어듦"],
+  rel:["btnLevel","notice"]
+});
+
+G.push({
+  id:"danger", cat:"act", title:"위험한 행동 막기: 컨펌 · 이름 입력 · 길게 누르기 · 휴지통",
+  q:"전체 삭제처럼 <b>큰 사고</b>가 날 수 있는 행동을 어떻게 막을까?",
+  tags:"destructive 삭제 위험 confirm type to confirm 휴지통 trash undo",
+  opts:[
+    {n:"컨펌", en:"Confirm dialog", when:"일반적인 삭제", good:["간단"], bad:["습관적으로 '확인'"],
+     demo(s){ const d=D(s,`<button class="b d">전체 삭제 (48건)</button>`,"c"); $("button",d).onclick=()=>modal(s,"48건을 모두 삭제할까요?","되돌릴 수 없습니다.",[{t:"취소"},{t:"삭제",k:"d",fn:()=>toast(s,"삭제됨")}]); }},
+    {n:"이름 직접 입력", en:"Type to confirm", when:"매우 큰 피해 (데이터베이스·폴더 전체 삭제)", good:["확실히 멈춰 생각하게 함"], bad:["번거로움 → 정말 큰 일에만"],
+     demo(s){ const d=D(s,`<div class="crd" style="border-color:var(--danger)"><b style="color:var(--danger)">2026 측정자료 전체 삭제</b><p class="mut" style="margin:6px 0">확인을 위해 <b>2026 측정자료</b>를 입력하세요.</p><input class="in"><button class="b d w mt" disabled>영구 삭제</button></div>`);
+       $("input",d).oninput=e=>$("button",d).disabled=e.target.value!=="2026 측정자료"; $("button",d).onclick=()=>toast(s,"삭제됨"); }},
+    {n:"길게 누르기", en:"Hold to confirm", when:"휴대폰, 실수로 스치면 안 되는 버튼", good:["실수 클릭 방지, 대화상자 없음"], bad:["모르는 사람이 많음 → 안내 필요"],
+     demo(s){ const d=D(s,`<button class="b d" style="position:relative;overflow:hidden;width:180px"><span style="position:relative;z-index:1">꾹 눌러서 삭제</span><i style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.25)"></i></button><span class="mut">1.2초 동안 누르고 있기</span>`,"c");
+       const b=$("button",d), bar=$("i",b); let t0, raf; const tick=()=>{ const p=Math.min(1,(performance.now()-t0)/1200); bar.style.width=p*100+"%"; if(p>=1){ stop(); toast(s,"삭제됨"); } else raf=requestAnimationFrame(tick); }; const stop=()=>{ cancelAnimationFrame(raf); bar.style.width=0; };
+       b.onpointerdown=()=>{ t0=performance.now(); tick(); }; b.onpointerup=b.onpointerleave=stop; }},
+    {n:"휴지통 (나중에 복구)", en:"Soft delete", when:"가능하면 항상 (가장 친절)", good:["실수해도 복구","확인창 불필요"], bad:["휴지통 비우기 기능 필요"],
+     demo(s){ let items=SITES.slice(0,4), trash=[]; const d=D(s,""); const draw=()=>{ d.innerHTML=listHTML(0)+`<ul class="lst">${items.map((x,i)=>`<li><span class="f">${x}</span><button class="ic" data-i="${i}">${ICON.trash}</button></li>`).join("")}</ul><div style="padding:8px 10px"><button class="b o s" id="t">🗑 휴지통 (${trash.length})</button></div>`;
+       $$("[data-i]",d).forEach(b=>b.onclick=()=>{ trash.push(items.splice(+b.dataset.i,1)[0]); draw(); });
+       $("#t",d).onclick=()=>{ if(!trash.length) return toast(s,"휴지통이 비었어요"); items.push(trash.pop()); draw(); toast(s,"하나 복구됨"); }; }; d.classList.add("np"); draw(); }},
+  ],
+  rule:["되돌릴 수 있게 만드는 게 1순위 (휴지통·실행취소·백업)","못 되돌리면 컨펌 + 무엇이 몇 개 지워지는지 숫자로","피해가 아주 크면 이름 직접 입력","위험 버튼은 빨강 + 주 버튼과 떨어뜨려 배치"],
+  mine:"이 프로젝트 원칙 '원본은 수정하지 않는다, 저장 전 백업'이 바로 휴지통 방식입니다.",
+  rel:["notice","bulk","btnLevel"]
+});
+
+G.push({
+  id:"rowAction", cat:"act", title:"항목별 행동: 버튼 노출 · ⋯ 메뉴 · 마우스 올리면 · 오른쪽 클릭",
+  q:"목록의 각 줄에 <b>수정·삭제·복사</b> 버튼을 어떻게 둘까?",
+  tags:"row action kebab menu 더보기 메뉴 hover context menu 우클릭",
+  opts:[
+    {n:"버튼 다 보이기", en:"Visible buttons", when:"행동 1~2개, 자주 씀", good:["바로 보이고 1번 클릭"], bad:["줄마다 버튼이라 복잡"],
+     demo(s){ const d=D(s,listHTML(6,()=>`<button class="b o s">수정</button><button class="b o s">삭제</button>`),"np"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent)); }},
+    {n:"⋯ 메뉴", en:"Overflow menu", when:"행동 3개 이상", good:["깔끔, 많이 넣을 수 있음"], bad:["숨어 있음, 클릭 2번"],
+     demo(s){ const d=D(s,listHTML(6,()=>`<button class="ic">${ICON.more}</button>`),"np");
+       $$(".ic",d).forEach(b=>b.onclick=e=>{ $$(".menu",s).forEach(m=>m.remove()); const r=b.getBoundingClientRect(), sr=s.getBoundingClientRect(); const m=document.createElement("div"); m.className="menu"; m.style.right="10px"; m.style.top=Math.min(r.bottom-sr.top,120)+"px"; m.innerHTML=["수정","복사","이동","삭제"].map(x=>`<button ${x==="삭제"?'style="color:var(--danger)"':""}>${x}</button>`).join(""); s.appendChild(m); $$("button",m).forEach(x=>x.onclick=()=>{m.remove();toast(s,x.textContent);}); e.stopPropagation(); }); s.onclick=()=>$$(".menu",s).forEach(m=>m.remove()); }},
+    {n:"마우스 올리면 나타남", en:"Hover actions", when:"PC 전용, 깔끔함이 중요", good:["평소엔 깔끔"], bad:["휴대폰엔 마우스 없음","있는지 모름"],
+     demo(s){ const d=D(s,listHTML(6,()=>`<span class="hv" style="opacity:0;transition:.15s"><button class="ic">${ICON.edit}</button><button class="ic">${ICON.trash}</button></span>`),"np");
+       $$("li",d).forEach(li=>{ li.onmouseenter=()=>$(".hv",li).style.opacity=1; li.onmouseleave=()=>$(".hv",li).style.opacity=0; }); $$(".ic",d).forEach(b=>b.onclick=()=>toast(s,"실행")); }},
+    {n:"오른쪽 클릭 메뉴", en:"Context menu", when:"PC 숙련자용 보조 수단", good:["파워 유저에게 빠름"], bad:["유일한 방법이면 아무도 모름"],
+     demo(s){ const d=D(s,listHTML(6)+`<div class="mut" style="padding:8px 10px">줄 위에서 오른쪽 클릭</div>`,"np");
+       $$("li",d).forEach(li=>li.oncontextmenu=e=>{ e.preventDefault(); $$(".menu",s).forEach(m=>m.remove()); const sr=s.getBoundingClientRect(); const m=document.createElement("div"); m.className="menu"; m.style.left=Math.min(e.clientX-sr.left,140)+"px"; m.style.top=Math.min(e.clientY-sr.top,110)+"px"; m.innerHTML=["수정","복사","삭제"].map(x=>`<button>${x}</button>`).join(""); s.appendChild(m); $$("button",m).forEach(x=>x.onclick=()=>{m.remove();toast(s,x.textContent);}); }); s.onclick=()=>$$(".menu",s).forEach(m=>m.remove()); }},
+  ],
+  rule:["행동 1~2개 → 보이게","3개 이상 → ⋯ 메뉴 (자주 쓰는 1개는 밖에)","마우스 올리기·오른쪽 클릭은 <b>보조</b>로만 (같은 기능을 다른 곳에도)","삭제는 메뉴 맨 아래, 빨간 글자"],
+  rel:["bulk","danger","iconLabel"]
+});
+
+G.push({
+  id:"bulk", cat:"act", title:"여러 건 처리: 하나씩 · 체크 후 한꺼번에",
+  q:"여러 항목을 <b>한 번에</b> 지우거나 옮기게 하려면?",
+  tags:"bulk action 일괄 처리 다중 선택 체크 전체선택",
+  opts:[
+    {n:"하나씩", en:"One by one", when:"가끔, 몇 개만", good:["단순"], bad:["50개면 50번"],
+     demo(s){ let items=SITES.slice(); const d=D(s,"","np"); const draw=()=>{ d.innerHTML=`<ul class="lst">${items.map((x,i)=>`<li><span class="f">${x}</span><button class="ic" data-i="${i}">${ICON.trash}</button></li>`).join("")}</ul>`; $$("[data-i]",d).forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);draw();}); }; draw(); }},
+    {n:"체크 후 한꺼번에", en:"Bulk select", when:"정리·분류 작업이 잦을 때", good:["많은 건을 한 번에","전체 선택 가능"], bad:["선택 상태 관리 필요"],
+     demo(s){ let items=SITES.slice(); const d=D(s,"","np"); const draw=()=>{ d.innerHTML=`<div class="row" style="padding:6px 10px;background:#f6f7f9;position:sticky;top:0;z-index:2"><input type="checkbox" id="all"><span class="f mut" id="c">전체 선택</span><button class="b d s" id="del" style="display:none">삭제</button><button class="b o s" id="mv" style="display:none">이동</button></div><ul class="lst">${items.map((x,i)=>`<li><input type="checkbox" data-i="${i}"><span class="f">${x}</span></li>`).join("")}</ul>`;
+       const cks=$$("[data-i]",d); const up=()=>{ const n=cks.filter(c=>c.checked).length; $("#c",d).textContent=n?`${n}개 선택됨`:"전체 선택"; $("#del",d).style.display=$("#mv",d).style.display=n?"":"none"; $("#all",d).checked=n===cks.length&&n>0; $("#all",d).indeterminate=n>0&&n<cks.length; };
+       cks.forEach(c=>c.onchange=up); $("#all",d).onchange=e=>{ cks.forEach(c=>c.checked=e.target.checked); up(); };
+       $("#del",d).onclick=()=>{ const bak=[...items]; const n=cks.filter(c=>c.checked).length; items=items.filter((_,i)=>!cks[i].checked); draw(); toast(s,`${n}개 삭제됨`,()=>{items=bak;draw();}); }; $("#mv",d).onclick=()=>toast(s,"이동할 폴더 선택…"); }; draw(); }},
+  ],
+  rule:["반복 정리 작업이 있는 목록 → 체크박스 + 일괄 행동 막대","선택 개수와 '전체 선택(일부 선택 표시)'을 보여주기","일괄 삭제는 실행취소 또는 컨펌(개수 표시)"],
+  rel:["danger","rowAction","multi"]
+});
+
+G.push({
+  id:"reorder", cat:"act", title:"순서 바꾸기: 끌어다 놓기 · 위/아래 버튼",
+  q:"목록의 <b>순서</b>를 사용자가 바꾸게 하려면?",
+  tags:"drag and drop reorder 순서 변경 정렬 끌기",
+  opts:[
+    {n:"끌어다 놓기", en:"Drag & drop", when:"PC, 순서를 많이 바꿀 때", good:["직관적, 빠름"], bad:["키보드·휴대폰 사용자는 어려움","정밀 조작 필요"],
+     demo(s){ let items=SITES.slice(0,6), from=null; const d=D(s,"","np"); const draw=()=>{ d.innerHTML=`<ul class="lst">${items.map((x,i)=>`<li draggable="true" data-i="${i}" style="cursor:grab"><span style="color:var(--gray)">⠿</span><span class="f">${i+1}. ${x}</span></li>`).join("")}</ul>`;
+       $$("li",d).forEach(li=>{ li.ondragstart=()=>{from=+li.dataset.i;li.style.opacity=.4;}; li.ondragend=()=>li.style.opacity=1; li.ondragover=e=>{e.preventDefault();li.style.borderTop="2px solid var(--accent)";}; li.ondragleave=()=>li.style.borderTop=""; li.ondrop=e=>{ e.preventDefault(); const to=+li.dataset.i; const [m]=items.splice(from,1); items.splice(to,0,m); draw(); }; }); }; draw(); }},
+    {n:"위/아래 버튼", en:"Move buttons", when:"가끔 바꿈, 접근성 중요", good:["누구나 정확히","키보드 OK"], bad:["멀리 옮기려면 여러 번"],
+     demo(s){ let items=SITES.slice(0,6); const d=D(s,"","np"); const draw=()=>{ d.innerHTML=`<ul class="lst">${items.map((x,i)=>`<li><span class="f">${i+1}. ${x}</span><button class="b s" data-u="${i}" ${i?"":"disabled"}>▲</button><button class="b s" data-d="${i}" ${i<items.length-1?"":"disabled"}>▼</button></li>`).join("")}</ul>`;
+       $$("[data-u]",d).forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[items[i-1],items[i]]=[items[i],items[i-1]];draw();}); $$("[data-d]",d).forEach(b=>b.onclick=()=>{const i=+b.dataset.d;[items[i+1],items[i]]=[items[i],items[i+1]];draw();}); }; draw(); }},
+  ],
+  rule:["PC 주 사용 → 끌어다 놓기 + 손잡이(⠿) 표시","접근성·정확성 → 버튼 병행","순서 번호를 보여주면 결과 확인이 쉬움"],
+  rel:["edit","file"]
+});
+
+G.push({
+  id:"disabledBtn", cat:"act", title:"못 누르는 버튼: 회색 비활성 · 누르면 이유 안내",
+  q:"조건이 안 맞아 실행할 수 없을 때 버튼을 <b>어떻게</b> 둘까?",
+  tags:"disabled button 비활성 회색 조건 안내",
+  opts:[
+    {n:"회색 비활성", en:"Disabled", when:"이유가 바로 옆에 보일 때 (예: 동의 체크)", good:["못 누른다는 게 분명"], bad:["'왜' 안 되는지 모름","흐려서 글자가 잘 안 보임"],
+     demo(s){ D(s,`<label class="lb">채수일</label><input class="in"><label class="lb mt">수온</label><input class="in"><button class="b p w mt" disabled>등록</button><div class="mut mt">왜 안 눌리지…?</div>`); }},
+    {n:"누르면 이유 안내", en:"Enabled + explain", when:"조건이 여러 개이거나 화면 밖에 있을 때", good:["무엇을 해야 하는지 알려줌"], bad:[],
+     demo(s){ const d=D(s,`<label class="lb">채수일</label><input class="in" id="a"><label class="lb mt">수온</label><input class="in" id="b"><button class="b p w mt">등록</button><div class="hp" id="o"></div>`);
+       $("button",d).onclick=()=>{ const m=[]; if(!$("#a",d).value) m.push("채수일"); if(!$("#b",d).value) m.push("수온"); $("#o",d).className="hp"+(m.length?" bad":""); $("#o",d).textContent=m.length?`⚠ ${m.join(", ")}을(를) 입력하세요`:""; if(!m.length) toast(s,"등록됨"); else $("#"+(m[0]==="채수일"?"a":"b"),d).focus(); }; }},
+  ],
+  rule:["이유가 바로 옆에 보임 → 비활성 OK","이유가 안 보임 → 눌러지게 두고 누르면 무엇이 부족한지 알려주기 + 그 칸으로 이동","비활성 버튼엔 마우스 올리면 이유 툴팁이라도"],
+  rel:["validate","help"]
+});
+
+G.push({
+  id:"iconLabel", cat:"act", title:"버튼 모양: 아이콘만 · 아이콘+글자 · 글자만",
+  q:"버튼에 <b>그림을 쓸까, 글자를 쓸까?</b>",
+  tags:"icon button label 아이콘 버튼 글자 라벨",
+  opts:[
+    {n:"아이콘만", en:"Icon only", when:"누구나 아는 아이콘 (닫기 ✕, 검색, 휴지통)", good:["공간 절약"], bad:["뜻이 애매한 아이콘이 많음","툴팁 필수"],
+     demo(s){ const d=D(s,`<div class="row">${["copy","dl","share","edit","gear","chart"].map(k=>`<button class="ic">${ICON[k]}</button>`).join("")}</div><span class="mut">각각 무슨 기능일까요?</span>`,"c"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,"?")); }},
+    {n:"아이콘 + 글자", en:"Icon + label", when:"자주 쓰는 주요 기능 (기본 추천)", good:["빠르게 알아봄 + 뜻이 확실"], bad:["공간 조금 더"],
+     demo(s){ D(s,`<div class="row" style="flex-wrap:wrap;justify-content:center">${[["copy","복사"],["dl","엑셀 저장"],["share","공유"],["edit","수정"],["gear","설정"],["chart","통계"]].map(k=>`<button class="b o s row" style="gap:4px">${ICON[k[0]]}${k[1]}</button>`).join("")}</div>`,"c"); }},
+    {n:"글자만", en:"Text only", when:"행동이 구체적일 때 ('엑셀로 저장')", good:["가장 분명"], bad:["훑어보기엔 느림"],
+     demo(s){ D(s,`<div class="row" style="flex-wrap:wrap;justify-content:center">${["복사","엑셀 저장","공유","수정","설정","통계"].map(k=>`<button class="b o s">${k}</button>`).join("")}</div>`,"c"); }},
+  ],
+  rule:["기본 → 아이콘 + 글자","공간이 좁고 누구나 아는 아이콘 → 아이콘만 + 툴팁","아이콘 뜻 시험: 동료에게 글자 없이 보여주고 맞히는지","이모지는 PC마다 모양이 달라 버튼 아이콘으로는 비추천 (SVG 권장)"],
+  rel:["help","rowAction"]
+});
+
+/* ---- data_vis.js ---- */
+/* ===================== 시각·레이아웃 ===================== */
+G.push({
+  id:"colorOnly", cat:"vis", title:"색만으로 구분 · 색 + 모양 + 글자",
+  q:"상태·분류를 <b>색으로만</b> 나타내도 될까?",
+  tags:"color blind 색약 접근성 accessibility 색상 신호",
+  opts:[
+    {n:"색만", en:"Color only", when:"(피하세요)", good:["깔끔해 보임"], bad:["색약(남성 약 5%)은 구분 불가","흑백 인쇄 시 사라짐"],
+     demo(s){ const d=D(s,`<div class="row" style="gap:6px;flex-wrap:wrap">${ROWS.map(r=>`<span style="width:56px;height:34px;border-radius:6px;background:${r.st==="좋음"?"#4caf50":r.st==="보통"?"#c9b13a":"#e05252"}"></span>`).join("")}</div><label class="row mt mut"><input type="checkbox"> 색약 시뮬레이션 (적록)</label>`);
+       $("input",d).onchange=e=>$(".row",d).style.filter=e.target.checked?"grayscale(.85) sepia(.5) hue-rotate(10deg)":""; }},
+    {n:"색 + 모양 + 글자", en:"Redundant cues", when:"항상", good:["누구나, 인쇄해도 구분"], bad:[],
+     demo(s){ const d=D(s,`<div class="row" style="gap:6px;flex-wrap:wrap">${ROWS.map(r=>`<span style="width:56px;height:34px;border-radius:6px;font-size:11px;display:grid;place-items:center;color:#fff;font-weight:700;background:${r.st==="좋음"?"#4caf50":r.st==="보통"?"#c9b13a":"#e05252"}">${r.st==="좋음"?"✓":r.st==="보통"?"!":"✕"} ${r.st}</span>`).join("")}</div><label class="row mt mut"><input type="checkbox"> 색약 시뮬레이션 (적록)</label>`);
+       $("input",d).onchange=e=>$(".row",d).style.filter=e.target.checked?"grayscale(.85) sepia(.5) hue-rotate(10deg)":""; }},
+  ],
+  rule:["색은 <b>보조</b> 신호: 항상 글자나 모양(✓ ! ✕)을 함께","빨강·초록만으로 대비시키지 않기 (색약에 가장 어려운 조합)","그래프는 범례 대신 선 끝에 직접 이름 쓰기"],
+  rel:["statusMark","contrast","chart"]
+});
+
+G.push({
+  id:"contrast", cat:"vis", title:"글자 대비: 흐린 회색 · 충분한 대비",
+  q:"글자 색을 <b>얼마나 진하게</b> 할까?",
+  tags:"contrast 명암 대비 wcag 접근성 가독성 회색 글자",
+  opts:[
+    {n:"흐린 회색", en:"Low contrast", when:"(피하세요)", good:["세련돼 보임"], bad:["햇빛 아래·노안·저가 모니터에서 안 보임"],
+     demo(s){ D(s,`<b style="color:#b8bec8">측정 결과 요약</b><p style="color:#c5cad3;font-size:13px">3월 BOD 평균은 1.9 mg/L로 전월보다 0.2 높았습니다. 기준 초과 지점은 3곳입니다.</p><button class="b" style="background:#e9ecf1;color:#b8bec8">자세히</button><div class="mut mt">대비 약 1.8 : 1</div>`); }},
+    {n:"충분한 대비", en:"WCAG AA (4.5:1 이상)", when:"항상", good:["누구나 읽음"], bad:[],
+     demo(s){ D(s,`<b>측정 결과 요약</b><p style="color:#4a5263;font-size:13px">3월 BOD 평균은 1.9 mg/L로 전월보다 0.2 높았습니다. 기준 초과 지점은 3곳입니다.</p><button class="b p">자세히</button><div class="mut mt">본문 대비 약 8 : 1</div>`); }},
+  ],
+  rule:["본문 글자 대비 4.5 : 1 이상 (큰 제목은 3 : 1)","회색 글씨는 '보조 정보'에만, 그것도 #6b7280 정도까지","배경 사진 위 글자는 어두운 막을 깔기"],
+  rel:["colorOnly","hierarchy"]
+});
+
+G.push({
+  id:"spacing", cat:"vis", title:"여백과 묶음: 빽빽 · 고르게 · 묶어서",
+  q:"요소 사이 간격을 <b>어떻게</b> 줄까?",
+  tags:"spacing whitespace 여백 간격 근접성 grouping proximity 게슈탈트",
+  opts:[
+    {n:"빽빽", en:"Cramped", when:"(피하세요)", good:["많이 들어감"], bad:["무엇이 무엇과 관련인지 안 보임"],
+     demo(s){ D(s,`<div style="font-size:12.5px;line-height:1.25">${["지점명","채수일","채수자","수온","pH","DO"].map(n=>`<div>${n}</div><input class="in" style="padding:3px 6px;margin:1px 0">`).join("")}</div>`); }},
+    {n:"모두 같은 간격", en:"Even", when:"항목이 적을 때", good:["깔끔"], bad:["관련 있는 것끼리 묶이지 않음"],
+     demo(s){ D(s,["지점명","채수일","채수자","수온","pH","DO"].map(n=>`<div style="margin-bottom:9px"><span class="lb">${n}</span><input class="in" style="padding:4px 8px"></div>`).join("")); }},
+    {n:"관련끼리 묶기", en:"Grouped", when:"항상 (가까우면 한 묶음으로 보임)", good:["구조가 저절로 읽힘"], bad:[],
+     demo(s){ D(s,[["기본",["지점명","채수일","채수자"]],["현장 측정",["수온","pH","DO"]]].map(([h,f])=>`<div style="margin-bottom:18px"><div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px">${h}</div>${f.map(n=>`<div class="row" style="margin-bottom:4px"><span style="width:48px;font-size:12.5px">${n}</span><input class="in" style="padding:4px 8px"></div>`).join("")}</div>`).join("")); }},
+  ],
+  rule:["관련 있는 것은 가깝게, 다른 묶음은 멀게 (묶음 안 간격 < 묶음 사이 간격)","간격은 4·8·16·24처럼 몇 단계로만","선·상자로 나누기 전에 여백으로 먼저 나눠 보기"],
+  rel:["hierarchy","formLen","cardStyle"]
+});
+
+G.push({
+  id:"hierarchy", cat:"vis", title:"글자 위계: 모두 같은 크기 · 크기·굵기 구분",
+  q:"제목·본문·보조 글자를 <b>어떻게 구분</b>할까?",
+  tags:"typography 타이포 글자크기 위계 hierarchy 제목 굵기",
+  opts:[
+    {n:"모두 같게", en:"Flat", when:"(피하세요)", good:[], bad:["어디부터 읽을지 모름"],
+     demo(s){ D(s,`<div style="font-size:13.5px">3월 수질 측정 결과<br>평균 BOD 1.9 mg/L<br>전월 대비 0.2 증가<br>기준 초과 3곳: 차탄천 하류, 신천 합류부, 문산천 하류<br>2026-04-02 작성</div>`); }},
+    {n:"크기·굵기·색 구분", en:"Clear hierarchy", when:"항상", good:["훑어만 봐도 핵심이 들어옴"], bad:["단계를 너무 많이 만들면 오히려 혼란"],
+     demo(s){ D(s,`<div class="mut" style="font-size:11.5px">3월 수질 측정 결과</div><div style="font-size:30px;font-weight:800;line-height:1.1">1.9 <span style="font-size:14px;font-weight:600">mg/L</span></div><div style="font-size:13px;color:var(--danger);font-weight:600">▲ 0.2 전월 대비</div><div style="font-size:13.5px;margin-top:10px"><b>기준 초과 3곳</b><br>차탄천 하류, 신천 합류부, 문산천 하류</div><div class="mut" style="margin-top:8px;font-size:11.5px">2026-04-02 작성</div>`); }},
+  ],
+  rule:["글자 크기는 3~4단계만 (예: 28 / 18 / 15 / 12)","가장 중요한 1가지를 가장 크게","굵기·색은 크기를 보조","강조를 많이 하면 아무것도 강조되지 않음"],
+  rel:["contrast","spacing","kpi"]
+});
+
+G.push({
+  id:"align", cat:"vis", title:"정렬: 가운데 · 왼쪽 · 숫자 오른쪽",
+  q:"글자와 숫자를 <b>어느 쪽에 맞출까?</b>",
+  tags:"alignment 정렬 가운데 왼쪽 오른쪽 숫자정렬",
+  opts:[
+    {n:"모두 가운데", en:"Centered", when:"짧은 제목·빈 화면 안내·버튼 1개", good:["대칭이라 안정적"], bad:["여러 줄·표에선 읽기 어려움","숫자 비교 불가"],
+     demo(s){ D(s,`<table class="tbl" style="text-align:center">${ROWS.slice(0,6).map(r=>`<tr><td style="text-align:center">${r.n}</td><td style="text-align:center">${(r.bod*1234).toLocaleString()}</td></tr>`).join("")}</table>`,"np"); }},
+    {n:"글자 왼쪽 · 숫자 오른쪽", en:"Left text, right numbers", when:"표·목록·폼 (기본)", good:["글자는 시작이, 숫자는 자릿수가 맞음"], bad:[],
+     demo(s){ D(s,`<table class="tbl">${ROWS.slice(0,6).map(r=>`<tr><td>${r.n}</td><td class="n">${(r.bod*1234).toLocaleString()}</td></tr>`).join("")}</table>`,"np"); }},
+  ],
+  rule:["글자 → 왼쪽","숫자 → 오른쪽 (자릿수 맞춤, 고정폭 숫자)","가운데 → 짧은 제목·안내·아이콘 정도","한 화면 안에서 정렬 기준선 수를 줄이기"],
+  rel:["table","numFmt"]
+});
+
+G.push({
+  id:"motion", cat:"vis", title:"움직임: 없음 · 적당히 · 과하게",
+  q:"화면 변화에 <b>애니메이션</b>을 얼마나 줄까?",
+  tags:"animation motion 애니메이션 transition 전환 효과 마이크로인터랙션",
+  opts:[
+    {n:"없음", en:"None", when:"아주 자주 반복하는 조작", good:["가장 빠름"], bad:["무엇이 바뀌었는지 놓침"],
+     demo(s){ let o=false; const d=D(s,`<button class="b p s">상세 열기</button><div id="p" class="crd mt" style="display:none">BOD 1.8 · pH 7.4<br>2026-03-17 채수</div>`); $("button",d).onclick=()=>{ o=!o; $("#p",d).style.display=o?"block":"none"; }; }},
+    {n:"적당히 (0.15~0.3초)", en:"Subtle", when:"열기·닫기·추가·삭제 (기본)", good:["변화의 출처를 알려줌","부드럽고 빠름"], bad:[],
+     demo(s){ let o=false; const d=D(s,`<button class="b p s">상세 열기</button><div id="p" class="crd mt" style="overflow:hidden;max-height:0;opacity:0;padding-top:0;padding-bottom:0;transition:all .22s ease">BOD 1.8 · pH 7.4<br>2026-03-17 채수</div>`); $("button",d).onclick=()=>{ o=!o; const p=$("#p",d); p.style.maxHeight=o?"80px":"0"; p.style.opacity=o?1:0; p.style.padding=o?"10px":"0 10px"; }; }},
+    {n:"과하게", en:"Excessive", when:"(피하세요)", good:["처음엔 재밌음"], bad:["기다리게 만듦","어지러움, 업무 도구엔 독"],
+     demo(s){ let o=false; const d=D(s,`<button class="b p s">상세 열기</button><div id="p" class="crd mt" style="transform:scale(0) rotate(-200deg);opacity:0;transition:all 1.4s cubic-bezier(.5,-0.6,.3,1.8)">BOD 1.8 · pH 7.4<br>2026-03-17 채수</div>`); $("button",d).onclick=()=>{ o=!o; const p=$("#p",d); p.style.transform=o?"none":"scale(0) rotate(-200deg)"; p.style.opacity=o?1:0; }; }},
+  ],
+  rule:["움직임은 '무엇이 어디서 왔는지' 알려줄 때만","0.15~0.3초, 처음 빠르고 끝은 부드럽게 (ease-out)","사용자가 OS에서 '동작 줄이기'를 켜면 끄기 (prefers-reduced-motion)","보는 재미는 첫 화면·완료 순간 같은 '가끔'에만"],
+  rel:["copyFb","loading"]
+});
+
+G.push({
+  id:"cardStyle", cat:"vis", title:"영역 구분: 그림자 · 테두리 · 배경색",
+  q:"카드·패널을 바탕과 <b>어떻게 구분</b>할까?",
+  tags:"card shadow border elevation 카드 그림자 테두리 구분",
+  opts:[
+    {n:"그림자", en:"Shadow", when:"떠 있는 것 (메뉴·모달·드래그 중인 항목)", good:["입체감, 눌러질 것 같음"], bad:["모든 카드에 쓰면 무거움"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px">${ROWS.slice(0,4).map(r=>`<div style="background:#fff;border-radius:10px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)"><b style="font-size:12.5px">${r.n}</b><div class="mut">${r.bod}</div></div>`).join("")}</div>`); }},
+    {n:"테두리", en:"Border", when:"업무 화면의 일반 카드·표 (기본)", good:["가볍고 깔끔","인쇄해도 OK"], bad:["너무 많으면 칸막이 느낌"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px">${ROWS.slice(0,4).map(r=>`<div class="crd"><b style="font-size:12.5px">${r.n}</b><div class="mut">${r.bod}</div></div>`).join("")}</div>`); }},
+    {n:"배경색", en:"Fill", when:"묶음 구분, 선 없이 차분하게", good:["가장 조용함"], bad:["배경과 색 차이가 작으면 안 보임"],
+     demo(s){ D(s,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px">${ROWS.slice(0,4).map(r=>`<div style="background:#eef1f6;border-radius:10px;padding:10px"><b style="font-size:12.5px">${r.n}</b><div class="mut">${r.bod}</div></div>`).join("")}</div>`); }},
+  ],
+  rule:["기본 → 테두리 또는 배경색","그림자 → 떠 있는 것(메뉴·모달)에만","한 화면 안에서 한 가지 방식으로 통일"],
+  rel:["spacing","overlay"]
+});
+
+G.push({
+  id:"targetSize", cat:"vis", title:"누르는 크기: 작게 · 충분히 (44px)",
+  q:"버튼·링크를 <b>얼마나 크게</b> 할까?",
+  tags:"touch target 클릭 영역 버튼 크기 fitts 접근성",
+  opts:[
+    {n:"작게", en:"Small target", when:"(피하세요)", good:["많이 넣음"], bad:["잘못 누름, 장갑·현장에서 특히"],
+     demo(s){ const d=D(s,`<div class="row" style="gap:2px">${["수정","복사","이동","삭제"].map(x=>`<button style="font-size:10px;padding:1px 3px;border:1px solid #ccd;background:#fff;border-radius:3px">${x}</button>`).join("")}</div><span class="mut">현장에서 휴대폰으로 누른다고 생각해 보세요</span>`,"c"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent)); }},
+    {n:"충분히 (최소 44px)", en:"44×44 px", when:"항상 (특히 휴대폰)", good:["빠르고 정확"], bad:["공간 더 씀"],
+     demo(s){ const d=D(s,`<div class="row" style="gap:8px">${["수정","복사","이동","삭제"].map(x=>`<button class="b o" style="min-height:44px;min-width:56px">${x}</button>`).join("")}</div>`,"c"); $$("button",d).forEach(b=>b.onclick=()=>toast(s,b.textContent)); }},
+  ],
+  rule:["누르는 영역 최소 44×44px (보이는 크기가 작아도 영역은 크게)","자주 누르는 것일수록 크고 가깝게","위험한 버튼은 다른 버튼과 간격 띄우기"],
+  rel:["iconLabel","fabPos"]
+});
+
+G.push({
+  id:"theme", cat:"vis", title:"화면 밝기: 밝은 테마 · 어두운 테마",
+  q:"바탕을 <b>밝게</b> 할까, <b>어둡게</b> 할까?",
+  tags:"dark mode 다크모드 테마 밝기 야간",
+  opts:[
+    {n:"밝은 테마", en:"Light", when:"사무실·낮·인쇄 (업무 도구 기본)", good:["글 읽기 편함","인쇄 결과와 같음"], bad:["밤에 눈부심"],
+     demo(s){ D(s,`<div style="position:absolute;inset:0;background:#fff;padding:14px"><b>측정 결과</b><div class="crd mt">한탄강 1지점 · BOD 1.8</div><div class="crd mt">영평천 상류 · BOD 2.1</div><button class="b p s mt">엑셀 저장</button></div>`,"np"); }},
+    {n:"어두운 테마", en:"Dark", when:"밤·현장 야간, 지도·사진 위주 화면", good:["눈부심 적음","사진·지도가 돋보임"], bad:["긴 글은 오히려 피로","색을 따로 맞춰야 함"],
+     demo(s){ D(s,`<div style="position:absolute;inset:0;background:#141a24;color:#e7ebf2;padding:14px"><b>측정 결과</b><div class="mt" style="background:#1f2733;border:1px solid #2c3646;border-radius:10px;padding:10px">한탄강 1지점 · BOD 1.8</div><div class="mt" style="background:#1f2733;border:1px solid #2c3646;border-radius:10px;padding:10px">영평천 상류 · BOD 2.1</div><button class="b s mt" style="background:#7da2ff;color:#0b1020">엑셀 저장</button></div>`,"np"); }},
+  ],
+  rule:["업무 도구 기본 → 밝은 테마","어두운 테마는 '선택'으로, 또는 OS 설정을 따르게","어두운 테마는 순검정 대신 짙은 남색·회색, 색은 채도를 낮춰서"],
+  rel:["contrast","motion"]
+});
+
+/* ===================== 상황으로 찾기 (처음 화면) ===================== */
+const SITUATIONS = [
+  {q:"사용자에게 결과를 알려야 해요", ids:["notice","status","copyFb","errorMsg"]},
+  {q:"지우기·덮어쓰기 같은 위험한 기능이 있어요", ids:["danger","notice","bulk","btnOrder"]},
+  {q:"입력 폼을 만들어요", ids:["label","validate","required","formLen","date"]},
+  {q:"여러 개 중에 골라야 해요", ids:["choice","picker","multi","checkToggle"]},
+  {q:"자료가 수백 건이에요", ids:["listView","paging","filter","search","sort"]},
+  {q:"메뉴 구조를 정해야 해요", ids:["navBar","tabsPage","breadcrumb","cmdk"]},
+  {q:"오래 걸리는 처리가 있어요", ids:["loading","progress","optimistic"]},
+  {q:"대시보드·요약 화면을 만들어요", ids:["kpi","chart","statusMark","numFmt"]},
+  {q:"파일을 넣고 정리하는 도구예요", ids:["file","empty","bulk","reorder"]},
+  {q:"화면이 복잡하고 읽기 어려워요", ids:["hierarchy","spacing","contrast","align","btnLevel"]},
+  {q:"휴대폰(현장)에서도 써요", ids:["fabPos","targetSize","navBar","overlay"]},
+  {q:"상세 정보를 어디에 띄울지 고민돼요", ids:["overlay","accordion","tabsPage"]},
+];
+
+boot();
+</script>
+</body>
+</html>
