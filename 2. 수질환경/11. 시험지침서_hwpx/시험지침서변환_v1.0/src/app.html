@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시험지침서 변환 v1.0</title>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header>
+  <h1>시험지침서 변환 <small>v1.0 · md → hwpx</small></h1>
+  <div class="tools">
+    <button id="btnFolder" title="_정규md 폴더(또는 문서 폴더)를 엽니다. 저장까지 됩니다.">폴더 열기</button>
+    <button id="btnOut" title="hwpx 를 저장할 폴더(_출력hwpx)를 정합니다.">출력 폴더 지정</button>
+    <label class="opt"><input type="checkbox" id="optJpg" checked> BMP·큰 사진은 JPG로</label>
+    <input type="file" id="inDir" webkitdirectory hidden>
+    <input type="file" id="inPhoto" accept="image/*,.bmp" hidden>
+  </div>
+</header>
+<main>
+  <aside id="left">
+    <section>
+      <h2>문서 <span id="docCount"></span></h2>
+      <ul id="docList" class="list"><li class="empty">‘폴더 열기’로 _정규md 폴더를 고르세요.</li></ul>
+    </section>
+    <section>
+      <h2>사진 칸 <span id="slotCount"></span></h2>
+      <p class="hint">칸을 누르거나 사진을 끌어 놓으면 지정됩니다.</p>
+      <ul id="slotList" class="slots"></ul>
+    </section>
+    <section>
+      <h2>목차</h2>
+      <ul id="toc" class="list toc"></ul>
+    </section>
+  </aside>
+  <section id="center">
+    <div class="bar">
+      <span id="docTitle">문서를 고르세요</span>
+      <span class="grow"></span>
+      <button id="btnRev" disabled>개정 기록 추가</button>
+      <button id="btnSave" disabled>md 저장</button>
+      <button id="btnHwpx" class="primary" disabled>hwpx 만들기</button>
+    </div>
+    <textarea id="editor" spellcheck="false" disabled placeholder="여기에 md 내용이 나옵니다."></textarea>
+  </section>
+  <section id="right">
+    <div class="bar"><span>미리보기</span></div>
+    <div id="preview"></div>
+  </section>
+</main>
+<footer id="log"></footer>
+<dialog id="revDlg">
+  <form method="dialog">
+    <h3>개정 기록 추가</h3>
+    <label>개정번호 <input id="revNo"></label>
+    <label>개정일자 <input id="revDate"></label>
+    <label>개정내용 <textarea id="revText" rows="3" placeholder="예: 6.2 시약 조제 농도 수정"></textarea></label>
+    <menu><button value="cancel">취소</button><button id="revOk" value="ok" class="primary">추가</button></menu>
+  </form>
+</dialog>
+<script>
+/*DATA*/
+</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

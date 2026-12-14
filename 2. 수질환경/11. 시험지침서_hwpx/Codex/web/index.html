@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시험지침서 편집기</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/workspace.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <aside class="library">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">▤</div>
+      <div><strong>시험지침서 편집기</strong><small>수질환경팀</small></div>
+    </div>
+    <div class="library-actions">
+      <button id="import" class="primary">파일 가져오기</button>
+      <button id="new" class="outline">새 문서</button>
+    </div>
+    <label class="sr" for="search">문서 검색</label>
+    <input id="search" type="search" placeholder="문서 검색">
+    <nav id="library-list" aria-label="문서 목록"></nav>
+    <div class="library-footer" id="engine">변환 엔진 확인 중</div>
+  </aside>
+
+  <main>
+    <section id="empty" class="empty-state">
+      <div class="empty-icon" aria-hidden="true">▤</div>
+      <h1>시험지침서를 선택하세요</h1>
+      <p>프로젝트 문서를 불러오거나 Markdown·한글 파일을 가져와 편집할 수 있습니다.</p>
+      <div id="samples" class="samples"></div>
+    </section>
+    <section id="workspace" hidden>
+      <header class="work-header">
+        <div><p id="doc-code"></p><h1 id="doc-title"></h1></div>
+        <div class="work-actions">
+          <button id="save" class="secondary">초안 저장</button>
+          <button id="export" class="secondary">HWPX 다운로드</button>
+          <button id="revision" class="primary">개정본 보관</button>
+        </div>
+      </header>
+      <section class="metadata panel" aria-label="문서 정보">
+        <details id="meta-details" open>
+          <summary>문서 정보 <span id="save-state"></span></summary>
+          <form id="meta-form" autocomplete="off">
+            <label>제목<input name="title" maxlength="100" required></label>
+            <label>문서번호<input name="doc_number" maxlength="100" required></label>
+            <label>제정일<input name="issued" maxlength="100" placeholder="YYYY. MM. DD."></label>
+            <label>개정일<input name="revised" maxlength="100" required placeholder="YYYY. MM. DD."></label>
+            <label>개정번호<input name="revision" maxlength="100" required></label>
+            <label>작성팀<input name="team" maxlength="100"></label>
+            <label>작성자<input name="author" maxlength="100"></label>
+            <label>관리 구분<select name="copy_type"><option value="controlled">관리본</option><option value="uncontrolled">비관리본</option></select></label>
+            <label>관리번호<input name="control_number" maxlength="100"></label>
+            <label>문서 유형<select name="kind"><option value="manual">개별 시험지침서</option><option value="register">검토·승인·개정이력·목차</option></select></label>
+          </form>
+        </details>
+      </section>
+      <ul id="import-notes" class="import-notes" hidden></ul>
+      <div class="work-grid">
+        <section class="panel writer" aria-label="본문">
+          <div class="panel-head">
+            <div class="tabs" role="tablist" aria-label="본문 보기">
+              <button id="edit-tab" role="tab" aria-selected="true" aria-controls="edit-panel">Markdown</button>
+              <button id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel">미리보기</button>
+            </div>
+            <label for="headings" class="sr">제목으로 이동</label>
+            <select id="headings" aria-label="제목으로 이동"><option value="">제목으로 이동</option></select>
+          </div>
+          <div id="edit-panel" role="tabpanel" aria-labelledby="edit-tab">
+            <label class="sr" for="editor">Markdown 본문</label>
+            <textarea id="editor" spellcheck="false" placeholder="# 1. 목적"></textarea>
+            <footer><span id="position"></span><span id="length"></span></footer>
+          </div>
+          <div id="preview-panel" role="tabpanel" aria-labelledby="preview-tab" hidden>
+            <p class="preview-note">본문 미리보기입니다. 표지와 쪽 배치는 HWPX에서 확인할 수 있습니다.</p>
+            <article id="markdown-preview" class="markdown-preview"></article>
+          </div>
+        </section>
+        <aside class="inspector">
+          <section class="panel pictures">
+            <div class="panel-head"><h2>사진</h2><span class="counter" id="photo-count"></span></div>
+            <div class="picture-body">
+              <label class="dropzone" id="dropzone" for="insert-photo" tabindex="0"><strong>사진 선택 또는 끌어놓기</strong><span>본문 커서 위치에 삽입</span></label>
+              <input id="insert-photo" type="file" accept="image/jpeg,image/png,image/bmp,image/gif,image/webp" multiple hidden>
+              <label class="caption-label">삽입할 사진의 캡션<input id="caption" maxlength="100" placeholder="예시  분석 장비 전면"></label>
+              <ul id="photo-list" class="photo-list"></ul>
+            </div>
+          </section>
+          <section class="panel history">
+            <div class="panel-head"><h2>개정 이력</h2><span id="history-count" class="counter"></span></div>
+            <ul id="history-list"></ul>
+          </section>
+        </aside>
+      </div>
+      <div id="generation" class="generation panel" hidden></div>
+    </section>
+  </main>
+
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <dialog id="import-dialog">
+    <form id="import-form">
+      <h2>파일 가져오기</h2>
+      <p>기존 Markdown과 짝 원본을 함께 선택하면 원본에서 사진을 찾아 연결합니다.</p>
+      <label>Markdown 또는 한글 문서<input type="file" id="source-file" accept=".md,.markdown,.txt,.hwp,.hwpx" required></label>
+      <label>짝 한글 원본 <span class="muted">선택</span><input type="file" id="paired-file" accept=".hwp,.hwpx"></label>
+      <div class="dialog-actions"><button type="button" data-close class="secondary">취소</button><button class="primary">가져오기</button></div>
+    </form>
+  </dialog>
+  <dialog id="revision-dialog">
+    <form id="revision-form">
+      <h2>개정본 보관</h2>
+      <p>현재 본문과 사진, 문서정보, HWPX를 개정번호와 함께 보관합니다.</p>
+      <label>개정 사유<textarea id="reason" maxlength="500" required spellcheck="false"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close class="secondary">취소</button><button class="primary">개정본 저장</button></div>
+    </form>
+  </dialog>
+  <dialog id="compare-dialog">
+    <h2>개정본과 현재 초안 비교</h2>
+    <p id="compare-meta"></p>
+    <pre id="compare-lines"></pre>
+    <div class="dialog-actions"><button type="button" data-close class="secondary">닫기</button></div>
+  </dialog>
+</body>
+</html>

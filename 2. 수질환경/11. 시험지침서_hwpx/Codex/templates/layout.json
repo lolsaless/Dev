@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "font_pt": 10.5,
+  "line_spacing_percent": 160,
+  "body_width_hwpunit": 48190,
+  "font": "myeongjo",
+  "body_alignment": "LEFT",
+  "heading_pt": [
+    13,
+    12,
+    11,
+    10.5
+  ]
+}
