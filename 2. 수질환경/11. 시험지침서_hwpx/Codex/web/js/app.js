@@ -2,14 +2,13 @@ import {apiUrl, byId, link, node, readFile, request} from './api.js';
 import {renderLibrary} from './library.js';
 import {pickPhoto, replaceReference, uploadPhoto} from './photos.js';
 import {focusRange, headings, insertionOffset, linkedImagesStillMatch, loadFields, paintTitle,
-  position, renderHistory, selectTab, showPhotos, values} from './editor.js';
+  position, showPreview, showPhotos, values} from './editor.js';
+import {renderHistory, refreshDraftComparison} from './history.js';
 
 const edit = byId('editor');
 const form = byId('meta-form');
 const status = byId('status');
-const metaNames = {title: '제목', doc_number: '문서번호', revision: '개정번호', revised: '개정일',
-  issued: '제정일', team: '작성팀', author: '작성자', kind: '문서 유형',
-  copy_type: '관리 구분', control_number: '관리번호'};
+const layoutForm = byId('format-form');
 let library = {documents: [], catalog: [], engine: ''};
 let state;
 let assets = new Set();
@@ -31,7 +30,7 @@ async function task(label, action) {
   busy = true;
   edit.readOnly = true;
   const controls = Array.from(document.querySelectorAll(
-    '.work-actions button, .library-actions button, #meta-form input, #meta-form select, dialog button'
+    '.work-actions button, .library-actions button, #meta-form input, #meta-form select, #format-form input, dialog button'
   )).filter(control => !control.disabled);
   for (const control of controls) control.disabled = true;
   message(label, false, false);
@@ -47,9 +46,7 @@ async function task(label, action) {
 }
 
 function payload() {
-  // Form controls are locked during requests. Read values directly from the named controls.
-  return {doc: state.id, version: state.version, markdown: edit.value,
-    meta: Object.fromEntries(Array.from(form.elements).map(field => [field.name, field.value]))};
+  return {doc: state.id, version: state.version, ...values()};
 }
 
 function canSwitch() {
@@ -67,9 +64,8 @@ function activate(next) {
   const notes = byId('import-notes');
   notes.replaceChildren(...state.warnings.map(warning => node('li', warning)));
   notes.hidden = state.warnings.length === 0;
-  selectTab(false, state, assets);
   sync();
-  renderHistory(state, compare);
+  renderHistory(state, payload, message);
   drawLibrary();
 }
 
@@ -77,7 +73,7 @@ function update(next) {
   state = next;
   assets = new Set(next.assets);
   dirty = false;
-  renderHistory(state, compare);
+  renderHistory(state, payload, message);
   sync();
 }
 
@@ -101,7 +97,7 @@ function sync() {
   headings();
   position();
   showPhotos(state, assets, reveal, replacePhoto);
-  if (!byId('preview-panel').hidden) selectTab(true, state, assets);
+  showPreview(state, assets);
 }
 
 function markDirty() {
@@ -110,6 +106,7 @@ function markDirty() {
   position();
   clearTimeout(renderTimer);
   renderTimer = setTimeout(sync, 130);
+  refreshDraftComparison();
 }
 
 function open(id) {
@@ -131,7 +128,6 @@ function importOriginal(id) {
 }
 
 function reveal(start, end) {
-  selectTab(false, state, assets);
   focusRange(start, end);
 }
 
@@ -161,8 +157,7 @@ function insertPhotos(files) {
       paragraphs.push('![' + (caption || '사진') + '](' + reference + ')' + (caption ? '\n\n' + caption : ''));
     }
     edit.setRangeText('\n\n' + paragraphs.join('\n\n') + '\n\n', at, at, 'end');
-    selectTab(false, state, assets);
-    markDirty();
+      markDirty();
     sync();
     byId('caption').value = '';
     message(paragraphs.length + '장 삽입했습니다.');
@@ -178,7 +173,7 @@ function save() {
 }
 
 function exportDocument(record, reason = '') {
-  if (!form.reportValidity()) return;
+  if (!form.reportValidity() || !layoutForm.reportValidity()) return;
   task('HWPX를 생성하고 구조를 확인하는 중입니다.', async () => {
     const result = await request(record ? 'revision' : 'preview', {...payload(), reason});
     update(result.state);
@@ -189,7 +184,7 @@ function exportDocument(record, reason = '') {
     const title = state.meta.doc_number + '_개정' + state.meta.revision;
     const url = apiUrl('download', {doc: state.id, id: result.id, kind: record ? 'revision' : 'preview', name: title});
     box.replaceChildren(node('strong', record ? '개정본을 보관했습니다.' : '다운로드용 HWPX를 생성했습니다.'),
-      node('p', '사진 ' + counts.pictures + '장 · 표 ' + counts.tables + '개 · 수식 ' + counts.equations
+      node('p', '사진 ' + counts.pictures + '장 · 사진 표 ' + counts.photo_tables + '개 · 일반 표 ' + counts.tables + '개 · 수식 ' + counts.equations
         + '개 · 첨자 ' + counts.scripts + '건'),
       link('HWPX 다운로드', url));
     if (counts.warnings.length) box.append(node('p', counts.warnings.join(' · '), 'missing'));
@@ -199,25 +194,22 @@ function exportDocument(record, reason = '') {
   });
 }
 
-function compare(id) {
-  task('변경 내역을 확인하는 중입니다.', async () => {
-    if (dirty) {
-      update(await request('save', payload()));
-      remember(state);
-    }
-    const result = await request('compare', undefined, {doc: state.id, id});
-    byId('compare-meta').textContent = (result.meta.length ? '변경된 문서정보 · '
-      + result.meta.map(key => metaNames[key] || key).join(', ') : '문서정보 변경 없음')
-      + (result.truncated ? ' · 본문 변경 앞 2,000줄 표시' : '');
-    const lines = result.lines.length ? result.lines : ['본문 변경 없음'];
-    byId('compare-lines').replaceChildren(...lines.map(line => node('span', line || ' ',
-      line[0] === '+' ? 'diff-add' : line[0] === '-' ? 'diff-delete' : undefined)));
-    byId('compare-dialog').showModal();
-    message('');
-  });
-}
-
 byId('search').oninput = drawLibrary;
+byId('refresh-library').onclick = () => task('작업 폴더를 다시 찾는 중입니다.', async () => {
+  await refreshLibrary();
+  message('문서 목록을 갱신했습니다.');
+});
+byId('normalize').onclick = () => task('공통 장절을 확인하는 중입니다.', async () => {
+  const original = edit.value;
+  const result = await request('normalize', {markdown: original});
+  if (result.markdown === original) {
+    message('정리할 장절 표기가 없습니다.');
+    return;
+  }
+  edit.setRangeText(result.markdown, 0, original.length, 'start');
+  markDirty();
+  message('공통 장절과 기존 절차 번호 표기를 정리했습니다. 초안을 저장하면 반영됩니다.');
+});
 byId('import').onclick = () => {
   if (!busy && canSwitch()) byId('import-dialog').showModal();
 };
@@ -250,7 +242,7 @@ document.querySelectorAll('[data-close]').forEach(button => {
 byId('save').onclick = save;
 byId('export').onclick = () => exportDocument(false);
 byId('revision').onclick = () => {
-  if (form.reportValidity()) {
+  if (form.reportValidity() && layoutForm.reportValidity()) {
     byId('reason').value = '';
     byId('revision-dialog').showModal();
   }
@@ -262,8 +254,7 @@ byId('revision-form').onsubmit = event => {
 edit.oninput = markDirty;
 form.oninput = markDirty;
 for (const event of ['keyup', 'click', 'select']) edit.addEventListener(event, position);
-byId('edit-tab').onclick = () => selectTab(false, state, assets);
-byId('preview-tab').onclick = () => selectTab(true, state, assets);
+layoutForm.oninput = markDirty;
 byId('headings').onchange = event => {
   if (event.target.value !== '') reveal(Number(event.target.value));
 };

@@ -20,34 +20,13 @@ def next_id(group, key="id"):
     return max((int(e.get(key)) for e in group if e.get(key, "").isdigit()), default=-1) + 1
 
 
-def merge_fonts(base, addition):
-    result = {}
-    for family in addition:
-        language = family.get("lang")
-        destination = next(group for group in base if group.get("lang") == language)
-        result[language.lower()] = {}
-        for font in family:
-            existing = next((other for other in destination
-                             if other.get("face") == font.get("face")), None)
-            if existing is None:
-                existing = deepcopy(font)
-                existing.set("id", str(next_id(destination)))
-                destination.append(existing)
-            result[language.lower()][font.get("id")] = existing.get("id")
-        destination.set("fontCnt", str(len(destination)))
-    return result
-
-
-def remap(tree, maps, fonts):
+def remap(tree, maps):
     for item in tree.iter():
         for attribute, group in REFS.items():
             value = item.get(attribute)
             if value in maps.get(group, {}):
                 item.set(attribute, maps[group][value])
         name = local(item)
-        if name == "fontRef":
-            for language, value in list(item.attrib.items()):
-                item.set(language, fonts[language].get(value, value))
         if name == "heading" and item.get("type") in {"OUTLINE", "NUMBER", "BULLET"}:
             group = "bullets" if item.get("type") == "BULLET" else "numberings"
             value = item.get("idRef")
@@ -58,36 +37,15 @@ def remap(tree, maps, fonts):
                 item.set("idRef", "0")
 
 
-def tune_body(refs, section, layout):
-    headings = {}
-    for definition in child(refs, "paraProperties"):
-        heading = child(definition, "heading")
-        if heading is not None and heading.get("type") == "OUTLINE":
-            level = min(int(heading.get("level", "0")), len(layout["heading_pt"]) - 1)
-            headings[definition.get("id")] = int(layout["heading_pt"][level] * 100)
-            breaks = child(definition, "breakSetting")
-            if breaks is not None:
-                breaks.set("keepWithNext", "1")
-        align = child(definition, "align")
-        if align is not None and align.get("horizontal") == "JUSTIFY":
-            align.set("horizontal", layout["body_alignment"])
-    font_sizes = {}
-    for paragraph in section.iter(f"{{{HP}}}p"):
-        size = headings.get(paragraph.get("paraPrIDRef"))
-        if size is not None:
-            for run in paragraph.findall(f"{{{HP}}}run"):
-                font_sizes[run.get("charPrIDRef")] = size
-    for definition in child(refs, "charProperties"):
-        size = font_sizes.get(definition.get("id"))
-        if size is not None:
-            definition.set("height", str(size))
-
-
-def merge_styles(base_header, generated_header, section, layout):
+def merge_styles(base_header, generated_header, section):
     base = child(base_header, "refList")
     generated = child(generated_header, "refList")
-    tune_body(generated, section, layout)
-    fonts = merge_fonts(child(base, "fontfaces"), child(generated, "fontfaces"))
+    outline = set()
+    for definition in child(generated, "paraProperties"):
+        heading = child(definition, "heading")
+        if heading is not None and heading.get("type") == "OUTLINE":
+            outline.add(definition.get("id"))
+            child(definition, "breakSetting").set("keepWithNext", "1")
     maps = {}
     additions = []
     for group in generated:
@@ -111,8 +69,9 @@ def merge_styles(base_header, generated_header, section, layout):
             destination.append(new)
         destination.set("itemCnt", str(len(destination)))
     for definition in additions:
-        remap(definition, maps, fonts)
-    remap(section, maps, fonts)
+        remap(definition, maps)
+    remap(section, maps)
+    return {maps["paraProperties"][item] for item in outline}
 
 
 def apply_scripts(header, section, expected):
@@ -181,8 +140,11 @@ def fit_tables(body, target_width):
             if not width:
                 continue
             scale = target_width / width
-            for element in item.iter():
-                if local(element) in {"sz", "cellSz", "subList"}:
+            geometry = [x for x in item.iter() if local(x) in {"tbl", "tc", "subList"}]
+            for parent in geometry:
+                element = parent if local(parent) == "subList" else child(
+                    parent, "sz" if local(parent) == "tbl" else "cellSz")
+                if element is not None:
                     for key in MARGIN_WIDTH_FIELDS & element.attrib.keys():
                         if element.get(key, "").isdigit():
                             element.set(key, str(round(int(element.get(key)) * scale)))

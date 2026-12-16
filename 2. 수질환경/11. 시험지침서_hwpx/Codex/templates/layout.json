@@ -1,14 +1,15 @@
 {
-  "version": "1.0",
-  "font_pt": 10.5,
+  "version": "2.0",
+  "font_face": "경기천년바탕 Regular",
+  "body_pt": 10.5,
+  "header_pt": 10,
+  "heading_pt": 13,
+  "indent_pt": 10,
+  "body_bold": false,
+  "header_bold": true,
+  "heading_bold": true,
+  "standard_headings": true,
   "line_spacing_percent": 160,
   "body_width_hwpunit": 48190,
-  "font": "myeongjo",
-  "body_alignment": "LEFT",
-  "heading_pt": [
-    13,
-    12,
-    11,
-    10.5
-  ]
+  "font": "myeongjo"
 }

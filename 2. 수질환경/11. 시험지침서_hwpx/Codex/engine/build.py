@@ -6,6 +6,9 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
 from . import kordoc
+from .document_format import apply_document_format, settings
+from .structure import standardize
+from .photo_tables import wrap_standalone, clear_photo_borders, fill_photo_tables
 from .embedded import restore_table_math, stage_metafiles, stage_table_math
 from .markdown_source import images, MARKS, MATH, prepare_body, safe_asset_path
 from .oxml import child, descendants, encoded, HP, local, read_package, remove_layout_cache, write_package, xml
@@ -75,7 +78,7 @@ def append_images(package, manifest, generated, generated_manifest, body, metafi
             node.set("binaryItemIDRef", ids[old])
 
 
-def assemble(generated_path, output, body_markdown, meta, layout, table_math, metafiles):
+def assemble(generated_path, output, body_markdown, meta, layout, table_math, metafiles, fmt, photo_tables):
     package = read_package(TEMPLATES / "standard.hwpx")
     generated = read_package(generated_path)
     cover = xml(package["Contents/section0.xml"])
@@ -96,10 +99,13 @@ def assemble(generated_path, output, body_markdown, meta, layout, table_math, me
                 ):
                     run.remove(item)
     restore_table_math(body_addition, table_math)
-    merge_styles(header, generated_header, body_addition, layout)
+    fill_photo_tables(body_addition, photo_tables)
+    heading_ids = merge_styles(header, generated_header, body_addition)
     apply_scripts(header, body_addition, body_markdown.count(MARKS["end"]))
+    apply_document_format(header, body, body_addition, heading_ids, fmt, layout["font_face"])
     append_images(package, manifest_leaf, generated, generated_manifest, body_addition, metafiles)
     fit_tables(body_addition, layout["body_width_hwpunit"])
+    nested_photos, transparent_tables = clear_photo_borders(header, body_addition)
 
     actual_pictures = sum(1 for _ in descendants(body_addition, "pic"))
     expected_pictures = len(images(body_markdown))
@@ -114,7 +120,7 @@ def assemble(generated_path, output, body_markdown, meta, layout, table_math, me
     expected_tables = (len(re.findall(r"<table\b", body_markdown, re.I))
                        + len(re.findall(r"^\s*\|\s*:?-{2,}", body_markdown, re.M)))
     actual_tables = sum(1 for _ in descendants(body_addition, "tbl"))
-    if actual_tables < expected_tables:
+    if actual_tables < expected_tables + photo_tables + nested_photos:
         raise ValueError(f"표 {expected_tables}개 중 {actual_tables}개가 생성됐습니다. 표 구문을 확인하세요.")
 
     values = cover_values(meta)
@@ -144,11 +150,12 @@ def assemble(generated_path, output, body_markdown, meta, layout, table_math, me
     })
     write_package(output, package)
     kordoc.run("validate", output, "--json")
-    return {"pictures": actual_pictures, "tables": actual_tables, "equations": actual_math,
+    return {"pictures": actual_pictures, "tables": actual_tables - transparent_tables, "photo_tables": transparent_tables, "equations": actual_math,
             "scripts": body_markdown.count(MARKS["end"]), "template": layout["version"]}
 
 
-def generate(markdown, meta, assets, destination):
+def generate(markdown, meta, assets, destination, format_options=None):
+    fmt = settings(format_options)
     meta = validate_meta(meta)
     required = ("title", "doc_number", "revision", "revised")
     if any(not meta[key] for key in required):
@@ -160,9 +167,10 @@ def generate(markdown, meta, assets, destination):
     missing = sorted(referenced - assets.keys())
     if missing:
         raise ValueError("연결되지 않은 사진을 먼저 연결하세요. " + ", ".join(missing[:10]))
-    prepared = prepare_body(markdown)
+    prepared = prepare_body(standardize(markdown, fmt["standard_headings"]))
+    photo_source, photo_tables = wrap_standalone(prepared)
     with_placeholders, staged, metafiles = stage_metafiles(
-        prepared, {name: assets[name] for name in referenced}
+        photo_source, {name: assets[name] for name in referenced}
     )
     rendered_source, table_math = stage_table_math(with_placeholders)
     with TemporaryDirectory(prefix="hwpx-body-") as tmp:
@@ -178,8 +186,8 @@ def generate(markdown, meta, assets, destination):
         source.write_text(rendered_source, encoding="utf-8")
         output = kordoc.run("generate", source, "-o", intermediate, "--plain", "--inline-math",
                             "--image-dir", image_dir, "--total-row", "keep",
-                            "--font", layout["font"], "--pt", layout["font_pt"],
+                            "--font", layout["font"], "--pt", fmt["body_pt"],
                             "--line-spacing", layout["line_spacing_percent"], "--silent", "--json")
-        result = assemble(intermediate, destination, prepared, meta, layout, table_math, metafiles)
+        result = assemble(intermediate, destination, prepared, meta, layout, table_math, metafiles, fmt, photo_tables)
         result["warnings"] = json.loads(output.splitlines()[-1]).get("warnings", []) if output else []
         return result

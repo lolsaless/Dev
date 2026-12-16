@@ -12,7 +12,7 @@ def normalized(value):
     return unicodedata.normalize("NFC", str(value))
 
 
-def catalog(project):
+def catalog(project, extra_folders=()):
     directory = project / "_md"
     originals = {}
     for path in project.iterdir():
@@ -22,22 +22,38 @@ def catalog(project):
             originals.update({normalized(p.relative_to(project)): p for p in path.iterdir()
                               if p.suffix.lower() in {".hwp", ".hwpx"} and p.is_file()})
     entries = {}
+    paired = set()
     for path in directory.rglob("*.md"):
         if not path.resolve().is_relative_to(directory.resolve()):
             continue
         relative = path.relative_to(directory)
         stem, separator, extension = path.stem.rpartition("_")
         original = originals.get(normalized(relative.with_name(stem + "." + extension))) if separator else None
+        if original:
+            paired.add(original.resolve())
         identifier = "src-" + hashlib.sha256(normalized(relative).encode()).hexdigest()[:20]
         entries[identifier] = {"name": normalized(stem if original else path.stem),
                                "group": normalized(relative.parent) if len(relative.parts) > 1 else "",
                                "markdown": path, "original": original}
+    local = {item.resolve(): (item, "") for item in originals.values() if item.resolve() not in paired}
+    for folder in extra_folders:
+        if not folder.is_dir():
+            continue
+        for path in folder.iterdir():
+            if path.is_file() and path.suffix.lower() in {".hwp", ".hwpx"} and not path.name.startswith((".", "~")):
+                local.setdefault(path.resolve(), (path, "작업 폴더 · " + folder.name))
+    for actual, (path, group) in local.items():
+        identity = normalized(actual.relative_to(project.resolve()) if actual.is_relative_to(project.resolve()) else actual)
+        identifier = "src-" + hashlib.sha256(("original:" + identity).encode()).hexdigest()[:20]
+        sibling = path.with_suffix(".md")
+        entries[identifier] = {"name": normalized(path.stem), "group": group,
+                               "markdown": sibling if sibling.is_file() else None, "original": path}
     return entries
 
 
 def import_entry(entry):
     path = entry["markdown"]
-    markdown = path.read_text(encoding="utf-8-sig")
+    markdown = path.read_text(encoding="utf-8-sig") if path else None
     return make_import(entry["name"], markdown, entry["original"], path)
 
 

@@ -1,18 +1,28 @@
-import {apiUrl, byId, link, node} from './api.js';
+import {byId, node, request} from './api.js';
 import {buildPhotoList, imageRefs} from './photos.js';
 import {renderPreview} from './preview.js';
 
 const editor = byId('editor');
 const form = byId('meta-form');
+const formatForm = byId('format-form');
+let previewId = 0;
 
 export function values() {
-  return {markdown: editor.value, meta: Object.fromEntries(Array.from(form.elements, field => [field.name, field.value]))};
+  const settings = [...formatForm.elements].filter(field => field.name);
+  return {markdown: editor.value, meta: Object.fromEntries(Array.from(form.elements, field => [field.name, field.value])),
+    format: Object.fromEntries(settings.map(field => [field.name, field.type === 'checkbox' ? field.checked : Number(field.value)]))};
 }
 
 export function loadFields(state) {
   editor.value = state.markdown;
   editor.setSelectionRange(0, 0);
   editor.scrollTop = 0;
+  for (const [key, value] of Object.entries(state.format)) {
+    const field = formatForm.elements.namedItem(key);
+    if (!field) continue;
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
+  }
   for (const [key, text] of Object.entries(state.meta)) {
     if (form.elements.namedItem(key)) form.elements.namedItem(key).value = text;
   }
@@ -50,39 +60,44 @@ export function focusRange(start, end = start) {
   position();
 }
 
-export function selectTab(preview, state, assets) {
-  byId('edit-tab').setAttribute('aria-selected', String(!preview));
-  byId('preview-tab').setAttribute('aria-selected', String(preview));
-  byId('edit-panel').hidden = preview;
-  byId('preview-panel').hidden = !preview;
-  if (preview) renderPreview(byId('markdown-preview'), editor.value, state.id, assets);
+export async function showPreview(state, assets) {
+  const version = ++previewId;
+  const draft = values();
+  const {format, meta} = draft;
+  let markdown = draft.markdown;
+  if (format.standard_headings) {
+    try {
+      markdown = (await request('normalize', {markdown})).markdown;
+    } catch {
+      if (version === previewId) byId('markdown-preview').textContent = '미리보기 본문을 읽지 못했습니다.';
+      return;
+    }
+  }
+  if (version !== previewId) return;
+  const preview = byId('markdown-preview');
+  const running = byId('preview-header');
+  running.style.fontSize = format.header_pt + 'pt';
+  running.style.fontWeight = format.header_bold ? '700' : '400';
+  running.replaceChildren(...['시험지침서', meta.doc_number, meta.title,
+    [meta.revised, meta.revision && '개정 ' + meta.revision].filter(Boolean).join(' · ')].map(value => node('span', value)));
+  renderPreview(preview, markdown, state.id, assets);
+  preview.style.fontSize = format.body_pt + 'pt';
+  preview.style.fontWeight = format.body_bold ? '700' : '400';
+  for (const paragraph of preview.querySelectorAll(':scope > p')) {
+    const procedure = /^\s*\d+\)\s/.test(paragraph.textContent);
+    paragraph.style.textIndent = (procedure ? -format.indent_pt : format.indent_pt) + 'pt';
+    paragraph.style.marginInlineStart = (procedure ? format.indent_pt : 0) + 'pt';
+  }
+  for (const heading of preview.querySelectorAll('h2,h3,h4,h5,h6')) {
+    heading.style.fontSize = format.heading_pt + 'pt';
+    heading.style.fontWeight = format.heading_bold ? '700' : '400';
+  }
 }
 
 export function showPhotos(state, assets, reveal, replace) {
   const counts = buildPhotoList(byId('photo-list'), editor.value, state.id, assets, reveal, replace);
   byId('photo-count').textContent = counts.total + '장' + (counts.missing ? ' · 누락 ' + counts.missing : '');
   return counts;
-}
-
-export function renderHistory(state, compare) {
-  const list = byId('history-list');
-  list.replaceChildren();
-  byId('history-count').textContent = state.revisions.length + '건';
-  if (!state.revisions.length) list.append(node('li', '보관된 개정본이 없습니다.', 'muted'));
-  for (const rev of state.revisions) {
-    const item = node('li');
-    item.append(node('strong', '개정 ' + rev.meta.revision + ' · ' + rev.meta.revised));
-    item.append(node('span', rev.reason));
-    const controls = node('div', undefined, 'history-utilities');
-    const name = rev.meta.doc_number + '_개정' + rev.meta.revision;
-    controls.append(link('HWPX', apiUrl('download', {doc: state.id, id: rev.id, kind: 'revision', name})),
-      link('원고 ZIP', apiUrl('download', {doc: state.id, id: rev.id, kind: 'source', name})));
-    const button = node('button', '변경 비교', 'secondary');
-    button.onclick = () => compare(rev.id);
-    controls.append(button);
-    item.append(controls);
-    list.append(item);
-  }
 }
 
 export function insertionOffset(text, cursor) {

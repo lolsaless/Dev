@@ -9,6 +9,8 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from engine import kordoc
 from engine.markdown_source import import_markdown
+from engine.structure import standardize
+from engine.build import BODY_LIMIT
 from .library import catalog, import_entry, import_upload
 from .store import DraftConflict, Store
 
@@ -25,9 +27,10 @@ def decode_file(value):
 
 
 class App(ThreadingHTTPServer):
-    def __init__(self, port, workspace):
+    def __init__(self, port, workspace, sources=()):
         super().__init__(("127.0.0.1", port), Handler)
         self.store = Store(workspace)
+        self.sources = (ROOT, workspace, *sources)
         self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
 
 
@@ -103,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
     def route_get(self, route, ref):
         store = self.server.store
         if route == "/api/library":
-            entries = catalog(ROOT.parent)
+            entries = catalog(ROOT.parent, self.server.sources)
             try:
                 version = kordoc.run("-V")
             except ValueError:
@@ -124,7 +127,9 @@ class Handler(BaseHTTPRequestHandler):
             mime = "application/zip" if path.suffix == ".zip" else "application/haansofthwpx"
             self.file_response(path, mime, filename)
         elif route == "/api/compare":
-            self.json_response(store.compare(ref("doc"), ref("id")))
+            self.json_response(store.compare(ref("doc"), ref("id"), ref("to") or "draft"))
+        elif route == "/api/version":
+            self.json_response(store.version_data(ref("doc"), ref("id")))
         else:
             path = (WEB / ("index.html" if route == "/" else route.lstrip("/"))).resolve()
             if not path.is_relative_to(WEB) or path.suffix not in {".html", ".css", ".js"}:
@@ -135,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
         store = self.server.store
         identifier = payload.get("doc", "")
         if route == "/api/import-catalog":
-            entries = catalog(ROOT.parent)
+            entries = catalog(ROOT.parent, self.server.sources)
             if identifier not in entries:
                 raise FileNotFoundError
             try:
@@ -152,6 +157,13 @@ class Handler(BaseHTTPRequestHandler):
             fields, markdown, warnings = import_markdown("# 1. 목적\n\n", "새 시험지침서")
             result = store.create({"name": "새 시험지침서", "meta": fields,
                                    "markdown": markdown, "warnings": warnings}, {})
+        elif route == "/api/normalize":
+            markdown = payload.get("markdown")
+            if not isinstance(markdown, str) or len(markdown) > BODY_LIMIT:
+                raise ValueError("Markdown 본문을 확인하세요.")
+            result = {"markdown": standardize(markdown)}
+        elif route == "/api/compare":
+            result = store.compare(identifier, payload["before"], payload["after"], payload.get("draft"))
         elif route == "/api/save":
             result = store.save(identifier, payload)
         elif route == "/api/asset":

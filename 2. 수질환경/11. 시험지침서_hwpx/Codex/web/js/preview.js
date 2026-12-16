@@ -95,6 +95,13 @@ export function renderPreview(container, text, doc, assets) {
       container.append(table);
       continue;
     }
+    const standalone = imageRefs(line.trim())[0];
+    if (standalone && standalone.raw === line.trim()) {
+      const frame = node('table', undefined, 'photo-block');
+      frame.insertRow().insertCell().append(picture(doc, standalone.ref, standalone.alt, assets));
+      container.append(frame);
+      continue;
+    }
     const heading = line.match(/^(#{1,6})\s+(.*)$/);
     const element = node(heading ? 'h' + Math.min(6, heading[1].length + 1) : 'p');
     inline(element, heading ? heading[2] : line, doc, assets);

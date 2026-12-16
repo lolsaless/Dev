@@ -19,7 +19,7 @@
       <button id="new" class="outline">새 문서</button>
     </div>
     <label class="sr" for="search">문서 검색</label>
-    <input id="search" type="search" placeholder="문서 검색">
+    <div class="library-search"><input id="search" type="search" placeholder="문서 검색"><button id="refresh-library" class="outline" title="작업 폴더 다시 검색" aria-label="작업 폴더 다시 검색">↻</button></div>
     <nav id="library-list" aria-label="문서 목록"></nav>
     <div class="library-footer" id="engine">변환 엔진 확인 중</div>
   </aside>
@@ -35,6 +35,7 @@
       <header class="work-header">
         <div><p id="doc-code"></p><h1 id="doc-title"></h1></div>
         <div class="work-actions">
+          <a id="history-jump" class="secondary action-link" href="#revision-history">개정 이력</a>
           <button id="save" class="secondary">초안 저장</button>
           <button id="export" class="secondary">HWPX 다운로드</button>
           <button id="revision" class="primary">개정본 보관</button>
@@ -57,27 +58,41 @@
           </form>
         </details>
       </section>
+      <section class="metadata panel" aria-label="한글 출력 서식">
+        <details>
+          <summary>한글 출력 서식 <span class="muted">경기천년바탕</span></summary>
+          <form id="format-form" autocomplete="off">
+            <fieldset><legend>본문</legend><label>크기 (pt)<input name="body_pt" type="number" min="8" max="18" step="0.5" required></label><label><input name="body_bold" type="checkbox"> 굵게</label></fieldset>
+            <fieldset><legend>반복 머리말</legend><label>크기 (pt)<input name="header_pt" type="number" min="8" max="16" step="0.5" required></label><label><input name="header_bold" type="checkbox"> 굵게</label></fieldset>
+            <fieldset><legend>본문 장·절 제목</legend><label>크기 (pt)<input name="heading_pt" type="number" min="8" max="24" step="0.5" required></label><label><input name="heading_bold" type="checkbox"> 굵게</label></fieldset>
+            <fieldset><legend>문단</legend><label>첫 줄 들여쓰기 (pt)<input name="indent_pt" type="number" min="0" max="24" step="0.5" required></label><span class="muted">양쪽 정렬</span></fieldset>
+            <fieldset><legend>장절과 절차</legend><label><input name="standard_headings" type="checkbox"> 공통 장절로 해석</label><button id="normalize" type="button" class="secondary">본문에 적용</button></fieldset>
+          </form>
+        </details>
+      </section>
       <ul id="import-notes" class="import-notes" hidden></ul>
       <div class="work-grid">
-        <section class="panel writer" aria-label="본문">
-          <div class="panel-head">
-            <div class="tabs" role="tablist" aria-label="본문 보기">
-              <button id="edit-tab" role="tab" aria-selected="true" aria-controls="edit-panel">Markdown</button>
-              <button id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel">미리보기</button>
+        <div class="document-panes">
+          <section class="panel writer" aria-label="Markdown 편집">
+            <div class="panel-head">
+              <h2>Markdown</h2>
+              <label for="headings" class="sr">제목으로 이동</label>
+              <select id="headings" aria-label="제목으로 이동"><option value="">제목으로 이동</option></select>
             </div>
-            <label for="headings" class="sr">제목으로 이동</label>
-            <select id="headings" aria-label="제목으로 이동"><option value="">제목으로 이동</option></select>
-          </div>
-          <div id="edit-panel" role="tabpanel" aria-labelledby="edit-tab">
-            <label class="sr" for="editor">Markdown 본문</label>
-            <textarea id="editor" spellcheck="false" placeholder="# 1. 목적"></textarea>
-            <footer><span id="position"></span><span id="length"></span></footer>
-          </div>
-          <div id="preview-panel" role="tabpanel" aria-labelledby="preview-tab" hidden>
-            <p class="preview-note">본문 미리보기입니다. 표지와 쪽 배치는 HWPX에서 확인할 수 있습니다.</p>
-            <article id="markdown-preview" class="markdown-preview"></article>
-          </div>
-        </section>
+            <div id="edit-panel">
+              <label class="sr" for="editor">Markdown 본문</label>
+              <textarea id="editor" spellcheck="false" placeholder="# 1. 목적"></textarea>
+              <footer><span id="position"></span><span id="length"></span></footer>
+            </div>
+          </section>
+          <section class="panel writer" aria-label="본문 미리보기">
+            <div class="panel-head"><h2>미리보기</h2><span class="muted">실제 쪽 배치는 HWPX에서 확인</span></div>
+            <div id="preview-panel">
+              <div id="preview-header" aria-label="반복 머리말 미리보기"></div>
+              <article id="markdown-preview" class="markdown-preview"></article>
+            </div>
+          </section>
+        </div>
         <aside class="inspector">
           <section class="panel pictures">
             <div class="panel-head"><h2>사진</h2><span class="counter" id="photo-count"></span></div>
@@ -88,12 +103,26 @@
               <ul id="photo-list" class="photo-list"></ul>
             </div>
           </section>
-          <section class="panel history">
-            <div class="panel-head"><h2>개정 이력</h2><span id="history-count" class="counter"></span></div>
-            <ul id="history-list"></ul>
-          </section>
         </aside>
       </div>
+      <section id="revision-history" class="panel history history-panel" aria-label="개정 이력">
+        <div class="panel-head"><h2>개정 이력</h2><span id="history-count" class="counter"></span></div>
+        <div class="history-grid">
+          <ul id="history-list"></ul>
+          <div class="compare-panel">
+            <div id="compare-controls" class="compare-controls" hidden>
+              <label>이전 버전<select id="compare-before"></select></label>
+              <label>이후 버전<select id="compare-after"></select></label>
+              <button id="compare-prev" class="secondary" type="button">← 이전 개정본</button>
+              <button id="compare-next" class="secondary" type="button">다음 개정본 →</button>
+            </div>
+            <p id="compare-meta" class="muted">개정본을 보관하면 비교할 수 있습니다.</p>
+            <div id="compare-fields"></div>
+            <pre id="compare-lines" hidden></pre>
+            <details id="compare-version" hidden><summary>선택한 이후 버전 원문</summary><pre id="version-text"></pre></details>
+          </div>
+        </div>
+      </section>
       <div id="generation" class="generation panel" hidden></div>
     </section>
   </main>
@@ -115,12 +144,6 @@
       <label>개정 사유<textarea id="reason" maxlength="500" required spellcheck="false"></textarea></label>
       <div class="dialog-actions"><button type="button" data-close class="secondary">취소</button><button class="primary">개정본 저장</button></div>
     </form>
-  </dialog>
-  <dialog id="compare-dialog">
-    <h2>개정본과 현재 초안 비교</h2>
-    <p id="compare-meta"></p>
-    <pre id="compare-lines"></pre>
-    <div class="dialog-actions"><button type="button" data-close class="secondary">닫기</button></div>
   </dialog>
 </body>
 </html>

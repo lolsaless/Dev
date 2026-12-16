@@ -1,7 +1,6 @@
 """Local drafts, immutable image files and numbered revision snapshots."""
 from contextlib import suppress
 from datetime import datetime
-import difflib
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +12,8 @@ from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from engine.build import BODY_LIMIT, generate, validate_meta
+from engine.document_format import settings
+from .history import compare_versions, register_entries
 from engine.importer import IMAGE_FORMATS, MAX_ASSET
 from engine.markdown_source import images, safe_asset_path
 
@@ -75,6 +76,8 @@ class Store:
         path = self.folder(identifier)
         state = read_json(path / "draft.json")
         state["markdown"] = (path / "drafts" / (state.pop("body_hash") + ".md")).read_text(encoding="utf-8")
+        state["format"] = settings(state.get("format"))
+        state["legacy_history"] = register_entries(state["markdown"]) if state["meta"].get("kind") == "register" else []
         state["assets"] = sorted(read_json(path / "assets.json"))
         state["revisions"] = self.revisions(path)
         return dict(state, id=identifier)
@@ -117,13 +120,14 @@ class Store:
         if not isinstance(markdown, str) or len(markdown) > BODY_LIMIT:
             raise ValueError("Markdown 본문을 확인하세요.")
         meta = validate_meta(payload.get("meta", {}))
+        fmt = settings(payload.get("format"))
         with self.lock:
             state = read_json(path / "draft.json")
             if state["version"] != payload.get("version"):
                 raise DraftConflict("다른 창에서 이 문서를 수정했습니다. 현재 본문을 복사해 둔 뒤 다시 불러오세요.")
             digest = self.store_body(path, markdown)
-            if digest != state["body_hash"] or meta != state["meta"]:
-                state = dict(state, meta=meta, body_hash=digest, version=state["version"] + 1, updated=timestamp())
+            if digest != state["body_hash"] or meta != state["meta"] or fmt != settings(state.get("format")):
+                state = dict(state, meta=meta, format=fmt, body_hash=digest, version=state["version"] + 1, updated=timestamp())
                 write_json(path / "draft.json", state)
             return self.get(identifier)
 
@@ -162,7 +166,8 @@ class Store:
         saved = self.get(identifier)
         if saved["version"] != payload.get("version"):
             raise DraftConflict("다른 창에서 이 문서를 수정했습니다. 현재 본문을 복사해 둔 뒤 다시 불러오세요.")
-        saved.update(meta=validate_meta(payload.get("meta", {})), markdown=payload.get("markdown"))
+        saved.update(meta=validate_meta(payload.get("meta", {})), markdown=payload.get("markdown"),
+                     format=settings(payload.get("format")))
         if not isinstance(saved["markdown"], str) or len(saved["markdown"]) > BODY_LIMIT:
             raise ValueError("Markdown 본문을 확인하세요.")
         path = self.folder(identifier)
@@ -175,9 +180,9 @@ class Store:
             references = set(images(saved["markdown"]))
             mapping = read_json(path / "assets.json")
             assets = {ref: (path / "images" / mapping[ref]).read_bytes() for ref in references if ref in mapping}
-            result = generate(saved["markdown"], saved["meta"], assets, temporary / "문서.hwpx")
+            result = generate(saved["markdown"], saved["meta"], assets, temporary / "문서.hwpx", saved["format"])
             record_info = {"meta": saved["meta"], "reason": reason, "created": timestamp(),
-                           "result": result, "assets": sorted(assets)}
+                           "result": result, "assets": sorted(assets), "format": saved["format"]}
             if record:
                 with (temporary / "원고.zip").open("wb") as destination, ZipFile(
                     destination, "w", compression=ZIP_DEFLATED
@@ -206,12 +211,20 @@ class Store:
                                "preview": ("previews", "문서.hwpx")}[kind]
         return self.folder(identifier) / subfolder / output / filename
 
-    def compare(self, identifier, output):
+    def version_data(self, identifier, output, draft=None):
+        if output == "draft":
+            state = draft or self.get(identifier)
+            text = state.get("markdown")
+            if not isinstance(text, str) or len(text) > BODY_LIMIT:
+                raise ValueError("비교할 초안 본문을 확인하세요.")
+            return {"markdown": text, "label": "현재 초안", "meta": validate_meta(state.get("meta", {})),
+                    "format": settings(state.get("format"))}
         path = self.output_path(identifier, output, "revision").parent
-        before = (path / "본문.md").read_text(encoding="utf-8")
-        after = self.get(identifier)
-        revision = read_json(path / "문서정보.json")
-        lines = list(difflib.unified_diff(before.splitlines(), after["markdown"].splitlines(),
-                                         fromfile="보관본", tofile="현재 저장본", lineterm=""))
-        meta = [key for key, value in revision["meta"].items() if value != after["meta"].get(key)]
-        return {"lines": lines[:2000], "meta": meta, "truncated": len(lines) > 2000}
+        record = read_json(path / "문서정보.json")
+        return dict(record, label="개정 " + record["meta"]["revision"],
+                    markdown=(path / "본문.md").read_text(encoding="utf-8"),
+                    format=settings(record.get("format")) if "format" in record else {})
+
+    def compare(self, identifier, before, after="draft", draft=None):
+        return compare_versions(self.version_data(identifier, before, draft),
+                                self.version_data(identifier, after, draft))

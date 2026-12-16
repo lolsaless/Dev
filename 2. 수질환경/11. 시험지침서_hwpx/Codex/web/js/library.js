@@ -29,8 +29,8 @@ export function renderLibrary(data, active, open, importOriginal) {
   for (const group of [...originals.keys()].sort()) {
     const details = node('details');
     details.dataset.group = group;
-    details.open = Boolean(query) || (remembered.get(group) ?? !group);
-    details.append(node('summary', group ? '보관 자료 · ' + originals.get(group).length : '프로젝트 원본 · ' + originals.get(group).length));
+    details.open = Boolean(query) || (remembered.get(group) ?? (!group || group.startsWith("작업 폴더")));
+    details.append(node('summary', (!group ? '프로젝트 원본' : group.startsWith('작업 폴더') ? group : '보관 자료') + ' · ' + originals.get(group).length));
     for (const item of originals.get(group)) {
       details.append(entry(item.name, item.id, active, () => importOriginal(item.id)));
     }
