@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>○○도구</title>
+<style>
+/* =========================================================
+   UI 기본틀 v1.0 — UI개발지침.md 3장 규칙을 그대로 옮긴 시작 파일
+   새 도구는 이 파일을 복사해 시작한다. 외부 연결 0개.
+   ========================================================= */
+:root{
+  --bg:#f3f4f7; --panel:#fff; --ink:#1b2130; --sub:#5c6577; --line:#e1e4ea; --soft:#f6f7f9;
+  --accent:#3563e9; --accent-soft:#e8eefd;
+  --st-check:#fff4cc; --st-check-ink:#8a6500;   /* 노랑 = 확인 필요 */
+  --st-dup:#eceef2;   --st-dup-ink:#5c6577;     /* 회색 = 중복 */
+  --st-fail:#fde8ef;  --st-fail-ink:#c2255c;    /* 빨강 = 실패 */
+  --st-done:#e3f7e8;  --st-done-ink:#2b8a3e;    /* 연녹 = 완료 */
+  --r:12px;
+  font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 레이아웃: 사이드바 + 본문 */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:#131926;color:#cfd6e4;padding:16px 10px;position:sticky;top:0;height:100vh}
+.side h1{font-size:16px;color:#fff;margin:0 8px 14px}
+.side a{display:block;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px}
+.side a:hover{background:#1e2636}.side a.on{background:var(--accent);color:#fff}
+main{padding:24px 28px 60px;max-width:1240px;width:100%}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h2{margin:0;font-size:26px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:17px}
+.mut{color:var(--sub);font-size:12.5px}
+/* 버튼: 화면당 .p(주 버튼) 1개 */
+.b{border:0;border-radius:9px;padding:9px 14px;min-height:36px;background:#eceef3;font-weight:600;cursor:pointer}
+.b.p{background:var(--accent);color:#fff}
+.b.o{background:#fff;border:1px solid #cfd4dc}
+.b.t{background:none;color:var(--accent)}
+.b.d{background:#c2255c;color:#fff}
+.b:disabled{opacity:.45;cursor:default}
+/* 입력칸: 라벨 위, 도움말 아래, 오류는 그 칸 아래 */
+.f{margin-bottom:14px}
+.f label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.f .opt{font-weight:400;color:var(--sub)}
+.f input,.f select,.f textarea{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:9px 10px;background:#fff}
+.f .help{font-size:12.5px;color:var(--sub);margin-top:3px}
+.f.bad input,.f.bad select{border-color:var(--st-fail-ink)}
+.f.bad .help{color:var(--st-fail-ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+/* 상태 태그: 색 + 글자 */
+.st{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.check{background:var(--st-check);color:var(--st-check-ink)}
+.st.dup{background:var(--st-dup);color:var(--st-dup-ink)}
+.st.fail{background:var(--st-fail);color:var(--st-fail-ink)}
+.st.done{background:var(--st-done);color:var(--st-done-ink)}
+/* 표: 머리글 고정, 숫자 오른쪽 */
+.tw{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{padding:7px 10px;border-bottom:1px solid #eef0f3;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);color:var(--sub);font-weight:600;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:#f7f9fc}
+.cut{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+/* 끌어다 놓기 */
+.drop{border:2px dashed #cfd4dc;border-radius:12px;padding:26px;text-align:center;color:var(--sub);transition:.15s}
+.drop.ov{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+/* 진행바 */
+.pb{height:8px;background:#eceff3;border-radius:999px;overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+/* 빈 화면 */
+.empty{text-align:center;padding:30px;color:var(--sub)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+/* 토스트·모달 */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90}
+.tst{background:#222;color:#fff;padding:9px 14px;border-radius:999px;font-size:13.5px;display:flex;gap:12px;align-items:center;animation:tin .2s}
+.tst button{border:0;background:none;color:#8fb0ff;font-weight:700;cursor:pointer}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.dim{position:fixed;inset:0;background:rgba(10,14,22,.45);display:grid;place-items:center;z-index:80}
+.mdl{background:#fff;border-radius:14px;padding:18px;width:min(420px,90vw);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.mdl h4{margin:0 0 6px}.mdl p{margin:0 0 14px;color:var(--sub)}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.side{position:relative;height:auto}main{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side"><h1>○○도구</h1><a href="#" class="on">파일 처리</a><a href="#">설정</a><a href="#">도움말</a></nav>
+  <main>
+    <div class="head"><h2>파일 처리</h2><span class="mut" id="saveState"></span><button class="b p" id="run" disabled>변환 시작</button></div>
+
+    <div class="card">
+      <div class="drop" id="drop">📂 파일을 여기로 끌어다 놓으세요<br><span class="mut">또는 <label style="color:var(--accent);cursor:pointer;text-decoration:underline">찾아보기<input type="file" id="pick" multiple hidden></label> · xlsx, hwpx, odt</span></div>
+      <div style="margin-top:12px;display:none" id="prog"><div class="pb"><i></i></div><div class="mut" id="progTxt"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>처리 목록 <span class="mut" id="count"></span></h3>
+      <div id="list"><div class="empty"><b>아직 넣은 파일이 없어요</b>위 영역에 파일을 끌어다 놓으면 여기에 목록이 생깁니다.</div></div>
+    </div>
+
+    <div class="card">
+      <h3>설정</h3>
+      <div class="grid2">
+        <div class="f"><label for="d">기준일</label><input type="date" id="d"><div class="help">결과 파일명에 들어갑니다</div></div>
+        <div class="f"><label for="v">기준값 (mg/L)</label><input id="v" inputmode="decimal" value="3.0"><div class="help">숫자만, 예: 3.0</div></div>
+        <div class="f"><label for="m">메모 <span class="opt">(선택)</span></label><input id="m"></div>
+      </div>
+      <button class="b o" id="save">설정 저장</button>
+    </div>
+  </main>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+"use strict";
+{
+/* ===== 공통 부품 (다른 도구에도 그대로 복사해 쓰기) ===== */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nfc = s => String(s).normalize("NFC");   // 맥 한글 파일명(NFD) 대비
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+
+/** 토스트: 가벼운 성공 알림. undo를 주면 '실행취소' 버튼이 붙는다 */
+function toast(msg, undo){
+  const t=document.createElement("div"); t.className="tst"; t.innerHTML=`<span>${esc(msg)}</span>`+(undo?"<button>실행취소</button>":"");
+  if(undo) $("button",t).onclick=()=>{ t.remove(); undo(); };
+  $("#toast").appendChild(t); setTimeout(()=>t.remove(), undo?5000:2500);
+}
+/** 컨펌: 되돌릴 수 없는 행동 전에만. await confirmBox(...) → true/false */
+function confirmBox(title, msg, okText="실행", danger=true){
+  return new Promise(res=>{
+    const d=document.createElement("div"); d.className="dim";
+    d.innerHTML=`<div class="mdl" role="dialog" aria-modal="true"><h4>${esc(title)}</h4><p>${esc(msg)}</p><div class="acts"><button class="b o">취소</button><button class="b ${danger?"d":"p"}">${esc(okText)}</button></div></div>`;
+    const done=v=>{ d.remove(); document.removeEventListener("keydown",key); res(v); };
+    const key=e=>{ if(e.key==="Escape") done(false); };
+    const [c,o]=d.querySelectorAll("button"); c.onclick=()=>done(false); o.onclick=()=>done(true);
+    d.onclick=e=>{ if(e.target===d) done(false); };
+    document.addEventListener("keydown",key); document.body.appendChild(d); c.focus();
+  });
+}
+/** 상태 태그: check | dup | fail | done */
+const ST = {check:"확인 필요", dup:"중복", fail:"실패", done:"완료", wait:"대기"};
+const stTag = (k, why="") => `<span class="st ${k}" title="${esc(why)}">${ST[k]||k}</span>`;
+/** 입력칸 검증: 칸을 벗어날 때 + 제출 때 */
+function field(id, test, badMsg){
+  const inp=$("#"+id), f=inp.closest(".f"), help=$(".help",f), okMsg=help?help.textContent:"";
+  const check=()=>{ const ok=test(inp.value.trim()); f.classList.toggle("bad",!ok); if(help) help.textContent=ok?okMsg:"⚠ "+badMsg; return ok; };
+  inp.addEventListener("blur",()=>{ if(inp.value) check(); });
+  inp.addEventListener("input",()=>{ if(f.classList.contains("bad")) check(); markDirty(); });
+  return check;
+}
+let dirty=false;
+const markDirty=()=>{ dirty=true; $("#saveState").textContent="● 저장 안 된 변경"; };
+window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* ===== 이 도구의 화면 동작 (여기부터 도구마다 바꾼다) ===== */
+let files=[];   // {name, size, st, why}
+const drawList=()=>{
+  $("#count").textContent=files.length?`총 ${files.length.toLocaleString()}건`:"";
+  $("#run").disabled=!files.some(f=>f.st==="wait");
+  if(!files.length){ $("#list").innerHTML=`<div class="empty"><b>아직 넣은 파일이 없어요</b>위 영역에 파일을 끌어다 놓으면 여기에 목록이 생깁니다.</div>`; return; }
+  $("#list").innerHTML=`<div class="tw"><table><thead><tr><th>파일명</th><th class="n">크기(KB)</th><th>상태</th><th></th></tr></thead><tbody>${
+    files.map((f,i)=>`<tr><td class="cut" title="${esc(f.name)}">${esc(f.name)}</td><td class="n">${(f.size/1024).toLocaleString("ko-KR",{maximumFractionDigits:1})}</td><td>${stTag(f.st,f.why)}${f.why?` <span class="mut">${esc(f.why)}</span>`:""}</td><td><button class="b t" data-i="${i}">빼기</button></td></tr>`).join("")}</tbody></table></div>`;
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, bak=[...files]; const n=files[i].name; files.splice(i,1); drawList(); toast(`'${n}' 뺌`,()=>{files=bak;drawList();}); });
+};
+const addFiles=list=>{
+  const ok=/\.(xlsx|hwpx|odt)$/i;
+  [...list].forEach(f=>{ const name=nfc(f.name);
+    const dup=files.some(x=>x.name===name);
+    files.push({name, size:f.size, st: dup?"dup":ok.test(name)?"wait":"check", why: dup?"이미 넣은 파일":ok.test(name)?"":"지원하지 않는 형식"}); });
+  drawList();
+};
+const drop=$("#drop");
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("ov");}; drop.ondragleave=()=>drop.classList.remove("ov");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("ov");addFiles(e.dataTransfer.files);};
+$("#pick").onchange=e=>{ addFiles(e.target.files); e.target.value=""; };
+
+$("#run").onclick=async()=>{
+  const todo=files.filter(f=>f.st==="wait"); if(!todo.length) return;
+  $("#run").disabled=true; $("#prog").style.display="block";
+  let fail=0;
+  for(let i=0;i<todo.length;i++){
+    try{ await new Promise(r=>setTimeout(r,150)); /* ← 실제 처리 자리. 한 파일 실패가 전체를 멈추지 않게 try 안에서 */ todo[i].st="done"; }
+    catch(err){ todo[i].st="fail"; todo[i].why=String(err.message||err); fail++; }
+    $(".pb i").style.width=((i+1)/todo.length*100)+"%"; $("#progTxt").textContent=`${i+1} / ${todo.length} 처리 · 실패 ${fail}`;
+    drawList();
+  }
+  toast(`✓ ${todo.length-fail}건 완료${fail?` · 실패 ${fail}건`:""}`);
+};
+
+$("#d").value=today();
+const chkV=field("v", v=>v!==""&&!isNaN(+v), "숫자만 입력하세요 (예: 3.0)");
+["d","m"].forEach(id=>$("#"+id).addEventListener("input",markDirty));
+$("#save").onclick=()=>{ if(!chkV()) return $("#v").focus(); dirty=false; $("#saveState").textContent="✓ 저장됨"; toast("설정을 저장했어요"); };
+}
+</script>
+</body>
+</html>
