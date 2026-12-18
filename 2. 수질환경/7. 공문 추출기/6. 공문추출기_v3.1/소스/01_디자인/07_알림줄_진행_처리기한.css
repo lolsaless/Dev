@@ -1,0 +1,33 @@
+/* [01_디자인/07_알림줄_진행_처리기한.css] 알림줄, 진행 꼬리표(시행 ✔ 성적서 n/n), 시료접수일 칸, 처리기한 색(임박·초과), 대기열 탭(칩) */
+/* ───── v2.0 ───── */
+.banner { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-lg); background: var(--color-paper-3); border-bottom: var(--rule-hair) solid var(--color-rule); flex: none; flex-wrap: wrap; }
+.banner .sep { width: var(--rule-hair); height: var(--space-md); background: var(--color-edge); margin: 0 var(--space-xs); }
+.pill { display: inline-block; font-size: var(--text-xs); line-height: 1.2; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-tag); white-space: nowrap; background: var(--color-paper-3); color: var(--color-muted); font-weight: 600; }
+.pill.ok { background: var(--color-green-soft); color: var(--color-green); }
+.pill.part { background: var(--color-warn-soft); color: var(--color-warn); }
+.pill.none { background: var(--color-paper-3); color: var(--color-muted); }
+.recv-cell { cursor: pointer; border-bottom: var(--rule-hair) dashed var(--color-edge); }
+.recv-cell:hover { color: var(--color-ink); border-bottom-color: var(--color-ink); background: var(--color-accent-soft); }
+.recv-cell.empty { color: var(--color-ink); font-family: var(--font-body); font-weight: 600; }
+.recv-cell.est { color: var(--color-muted); }
+.recv-cell small { font-size: var(--text-xs); color: var(--color-muted); margin-left: var(--space-3xs); }
+.due b { font-weight: 600; margin-left: var(--space-2xs); }
+.due sup { color: var(--color-warn); line-height: 0; }
+.due.due-imm, .td-due-imm .due { color: var(--color-error); font-weight: 600; }
+td.td-due-over, tr td.td-due-over { background: var(--color-error-band) !important; color: var(--color-error); font-weight: 600; }
+td.td-due-imm { color: var(--color-error); }
+.due.due-soon { color: var(--color-soon); }
+td.td-due-soon { color: var(--color-soon); }
+tr.is-ready td.c-chk { box-shadow: inset 3px 0 0 var(--color-green); }
+.res-bad { color: var(--color-error); font-weight: 600; }
+.small { font-size: var(--text-xs); }
+/* v3.1: 요약 칩 → 대기열 탭. 누르면 거르기, 숫자는 대기 건수. 색은 상태색 규칙(노랑=확인 필요, 빨강=기한, 연녹=완료)을 숫자에만 쓰고 이름은 그대로 글자로 */
+.chips { display: flex; align-items: stretch; gap: var(--space-lg); padding: 0 var(--space-lg); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); flex: none; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: baseline; gap: var(--space-xs); border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--color-muted); padding: var(--space-sm) var(--space-2xs); min-height: var(--control-h); cursor: pointer; font-weight: 600; font-size: var(--text-sm); transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.chip b { font-family: var(--font-outlier); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-lg); line-height: 1; color: var(--color-ink); }
+.chip:hover { color: var(--color-ink); border-bottom-color: var(--color-edge); }
+.chip.check b { color: var(--color-warn); }
+.chip.fail b { color: var(--color-error); }
+.chip.done b { color: var(--color-green); }
+.chip.on { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+.chip-help { margin-left: auto; align-self: center; }

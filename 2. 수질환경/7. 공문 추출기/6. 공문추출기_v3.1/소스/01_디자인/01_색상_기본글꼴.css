@@ -1,0 +1,44 @@
+/* [01_디자인/01_색상_기본글꼴.css] 색상·글꼴·간격 토큰(Furrow 테마)과 바탕. v3.1: Hallmark 재디자인. 상태색 규칙(노랑=확인 필요, 회색=중복, 빨강=실패·기한, 연녹=완료)은 그대로 */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --space-row: 10px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --color-paper: oklch(96% 0.011 85); --color-paper-2: oklch(99.5% 0.005 85); --color-paper-3: oklch(92% 0.016 85);
+  --color-ink: oklch(18% 0.006 60); --color-ink-2: oklch(28% 0.008 60); --color-muted: oklch(44% 0.012 60);
+  --color-rule: oklch(88% 0.013 85); --color-edge: oklch(60% 0.012 70);
+  --color-accent: oklch(70% 0.19 40); --color-accent-ink: oklch(18% 0.006 60); --color-accent-soft: oklch(93% 0.05 55); --color-focus: oklch(60% 0.19 40);
+  --color-green: oklch(42% 0.11 150); --color-green-soft: oklch(93% 0.045 150);
+  --color-warn: oklch(42% 0.1 70); --color-warn-soft: oklch(95% 0.055 90);
+  --color-error: oklch(48% 0.18 27); --color-error-soft: oklch(94% 0.035 20); --color-error-band: oklch(88% 0.06 22);
+  --color-soon: oklch(46% 0.13 50);
+  --color-sat: oklch(44% 0.12 250);
+  --color-viewer: oklch(40% 0.01 60); --color-viewer-bar: oklch(32% 0.01 60);
+  --color-mark: oklch(90% 0.12 95);
+  --color-scrim: oklch(18% 0.006 60 / 0.45);
+
+  --font-display: "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-body: "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-outlier: Consolas, "D2Coding", "Malgun Gothic", ui-monospace, monospace;
+  --radius-card: 10px; --radius-entry: 14px; --radius-pill: 6px; --radius-tag: 4px; --rule-hair: 1px;
+  --control-h: 36px; --control-h-small: 32px; --tabs-h: 40px;
+  --shadow-lift: 0 1px 1px oklch(18% 0.006 60 / 0.1), 0 2px 4px -1px oklch(18% 0.006 60 / 0.1), 0 24px 44px -20px oklch(18% 0.006 60 / 0.42);
+  --shadow-pop: 0 1px 2px oklch(18% 0.006 60 / 0.1), 0 12px 24px -12px oklch(18% 0.006 60 / 0.32);
+  --tracking-display: -0.01em; --display-weight: 700;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+body { font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink); background: var(--color-paper); display: flex; flex-direction: column; overflow-y: clip; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 28%, transparent); color: var(--color-ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-synthesis: none; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: -1px; }
+.num, td.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

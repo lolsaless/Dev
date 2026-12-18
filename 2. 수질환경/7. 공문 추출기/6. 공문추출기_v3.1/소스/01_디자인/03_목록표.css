@@ -1,0 +1,35 @@
+/* [01_디자인/03_목록표.css] 가운데 목록 표(장부), 행 색(완료·중복·오류·선택), 꼬리표 */
+.main { flex: 1; display: flex; min-height: 0; }
+.tablewrap { flex: 1; overflow: auto; position: relative; background: var(--color-paper-2); }
+.empty { padding: var(--space-xl) var(--space-lg); color: var(--color-muted); max-width: 760px; line-height: 1.7; }
+.empty h2 { color: var(--color-ink); font-size: var(--text-lg); margin: 0 0 var(--space-sm); }
+.empty ol { padding-left: var(--space-lg); margin: var(--space-xs) 0 var(--space-lg); }
+.empty .btn { margin-right: var(--space-xs); }
+.notice { background: var(--color-warn-soft); color: var(--color-ink); border-radius: var(--radius-pill); padding: var(--space-md); }
+
+table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+thead th { position: sticky; top: 0; z-index: var(--z-raised); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-ink); padding: var(--space-sm) var(--space-sm); text-align: left; font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); white-space: nowrap; cursor: pointer; user-select: none; transition: background-color var(--dur-micro) var(--ease-out); }
+thead th:hover { background: var(--color-paper-3); }
+thead th.sorted { color: var(--color-ink); }
+thead th.sorted::after { content: attr(data-dir); color: var(--color-ink); margin-left: var(--space-2xs); font-size: var(--text-xs); }
+thead th.c-chk, td.c-chk { position: sticky; left: 0; z-index: var(--z-base); text-align: center; width: 56px; min-width: 56px; }
+thead th.c-chk { z-index: calc(var(--z-raised) + 1); cursor: default; }
+td { border-bottom: var(--rule-hair) solid var(--color-rule); padding: var(--space-row) var(--space-sm); vertical-align: top; background: var(--color-paper-2); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out); }
+td.wrap { white-space: normal; }
+td[data-k="시료번호"], td[data-k="시료채취일"], td[data-k="시료접수일"], td[data-k="처리기한"], td[data-k="접수일"], td[data-k="접수"], td[data-k="시행"], td[data-k="시행일"] { font-family: var(--font-outlier); letter-spacing: 0; }
+td[data-k="시료번호"] { font-weight: 400; }
+tr.grp-first td { border-top: var(--rule-hair) solid var(--color-edge); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--color-paper-3); }
+tr.is-checked td, tr.is-checked td.c-chk { background: var(--color-green-soft); }
+tr.is-done td { color: var(--color-ink-2); }
+tr.is-dup td { background: var(--color-paper-3); color: var(--color-muted); }
+tr.is-err td { background: var(--color-error-soft); }
+tr.is-sel td { background: var(--color-accent-soft) !important; }
+td.cell-warn { background: var(--color-warn-soft) !important; color: var(--color-warn); font-weight: 600; }
+td.c-warn { color: var(--color-warn); font-weight: 600; max-width: 360px; }
+td.c-warn.err { color: var(--color-error); }
+.badge { display: inline-block; font-size: var(--text-xs); line-height: 1.2; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-tag); background: var(--color-paper-3); color: var(--color-ink-2); margin-left: var(--space-2xs); vertical-align: 1px; font-family: var(--font-body); font-weight: 600; }
+.badge.ok { background: var(--color-green-soft); color: var(--color-green); }
+input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--color-green); }
+.muted { color: var(--color-muted); }

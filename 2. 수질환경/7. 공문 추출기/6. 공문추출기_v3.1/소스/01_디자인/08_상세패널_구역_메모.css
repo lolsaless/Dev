@@ -1,0 +1,19 @@
+/* [01_디자인/08_상세패널_구역_메모.css] 상세 패널 구역 제목, 시료접수일 줄, 메모·이력 입력, 짝 못 찾은 파일 */
+/* v3.1: 구역은 먹선(1px) 아래에 제목. 부차 구역(.quiet)은 얇은 회색 선과 흐린 제목 */
+.dsec { margin: 0 0 var(--space-lg); }
+.dsec h4 { display: flex; align-items: baseline; gap: var(--space-sm); border-top: var(--rule-hair) solid var(--color-ink); padding-top: var(--space-sm); margin: 0 0 var(--space-xs); color: var(--color-ink); font-size: var(--text-md); font-weight: 600; letter-spacing: var(--tracking-display); }
+.dsec h4 .h4-act { margin-left: auto; font-size: var(--text-sm); font-weight: 400; }
+.dsec.quiet h4 { border-top-color: var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
+.dsec .sub { font-weight: 600; font-size: var(--text-xs); color: var(--color-muted); margin: var(--space-md) 0 var(--space-2xs); }
+.recv-row { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-xs); }
+.recv-row .lbl { color: var(--color-muted); font-weight: 600; }
+.date-btn { font-family: var(--font-outlier); font-weight: 400; }
+.flist2 { margin: 0 0 var(--space-xs); padding-left: var(--space-md); }
+.flist2 li { margin: var(--space-2xs) 0; line-height: 1.5; word-break: break-all; }
+.memo { width: 100%; min-height: 72px; resize: vertical; border: var(--rule-hair) solid var(--color-edge); border-radius: var(--radius-pill); padding: var(--space-xs) var(--space-sm); font: inherit; background: var(--color-paper-2); line-height: 1.6; }
+.log-add { display: flex; gap: var(--space-2xs); margin-top: var(--space-xs); }
+.log-add input[type=text] { flex: 1; min-width: 0; }
+.log-add input, .log-add select { border: var(--rule-hair) solid var(--color-edge); border-radius: var(--radius-pill); padding: 0 var(--space-xs); min-height: var(--control-h-small); font-size: var(--text-sm); background: var(--color-paper-2); }
+.mini.log tr.auto td { color: var(--color-muted); }
+.hist-btns { display: flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; margin-top: var(--space-sm); }
+details.pool { margin-top: var(--space-xs); } details.pool summary { cursor: pointer; color: var(--color-ink); font-weight: 600; font-size: var(--text-xs); }
