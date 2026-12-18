@@ -1,0 +1,22 @@
+/* [01_디자인/06_상세패널_보기전환.css] [추출 결과][원본 보기][나란히] 전환, 원본 보기 영역 */
+/* v1.1 상세 패널: 추출 결과 / 원본 보기 / 나란히 */
+/* v3.0: 팝업 너비 — 추출 결과만 볼 때는 좁게, 나란히는 넓게 */
+.detail.mode-ext { width: min(1000px, 96vw); }
+.detail.mode-org { width: min(1100px, 96vw); }
+.detail.mode-side { width: min(1560px, 96vw); }
+.detail-head { align-items: center; }
+.detail-head h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; flex: none; }
+.seg-btn { border: none; background: #fff; padding: 6px 12px; min-height: 30px; cursor: pointer; font-size: 12.5px; font-weight: 600; border-right: 1px solid var(--line); }
+.seg-btn:last-child { border-right: none; }
+.seg-btn.on { background: var(--accent); color: #fff; font-weight: 600; }
+.detail-body { padding: 0; display: flex; min-height: 0; overflow: hidden; }
+.pane { overflow: auto; min-height: 0; }
+.pane-ext { padding: 12px 14px; flex: 1; }
+.mode-side .pane-ext { flex: 0 0 40%; min-width: 360px; border-right: 1px solid var(--line-strong); }
+.pane-org { flex: 1; display: flex; flex-direction: column; background: #80868f; }
+.pv-tools { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f3f5f8; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.pv-tools .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 12.5px; }
+.pv { padding: 12px; flex: 1; }
+.pv .odt-page { box-shadow: 0 2px 10px rgba(0,0,0,.35); padding: .8cm 1cm; }
+.pv-msg { color: #fff; padding: 20px; }
